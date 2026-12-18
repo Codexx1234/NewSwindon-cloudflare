@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Mail, Menu, MessageCircle } from "lucide-react";
+import { Mail, MapPin, Menu, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { BrandMark } from "@/components/BrandMark";
@@ -24,14 +24,17 @@ const hasAnalyticsConsent = () =>
 export function Navbar() {
   const { data: phone } = trpc.settings.get.useQuery({ key: "site_phone" });
   const { data: email } = trpc.settings.get.useQuery({ key: "site_email" });
-  const trackPhoneClick = trpc.metrics.trackPhoneClick.useMutation();
+  const trackWhatsAppClick = trpc.metrics.trackWhatsAppClick.useMutation();
   const trackEmailClick = trpc.metrics.trackEmailClick.useMutation();
+  const trackMapClick = trpc.metrics.trackMapClick.useMutation();
   const displayPhone = phone || "15 3070-7350";
   const displayEmail = email || "swindoncollege2@gmail.com";
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
   const whatsappUrl = buildWhatsAppUrl(displayPhone, location);
+  const address = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -181,25 +184,37 @@ export function Navbar() {
                   </nav>
 
                   <div className="mt-auto rounded-[24px] border border-[rgba(23,50,77,0.08)] bg-[rgba(231,239,244,0.45)] p-5">
-                    <div className="space-y-3 text-sm">
+                    <div className="space-y-4 text-sm">
+                      <a
+                        href={mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => {
+                          if (hasAnalyticsConsent()) trackMapClick.mutate();
+                        }}
+                        className="flex items-start gap-3 font-semibold text-[#102a5c] transition-colors hover:text-[#246bce]"
+                      >
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c76f4f]" />
+                        <span>{address}<span className="mt-0.5 block text-xs font-medium text-slate-500">Ver en Google Maps</span></span>
+                      </a>
                       <a
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => {
-                    if (hasAnalyticsConsent()) trackPhoneClick.mutate();
-                  }}
-                        className="flex items-center gap-3 text-slate-700"
+                          if (hasAnalyticsConsent()) trackWhatsAppClick.mutate();
+                        }}
+                        className="flex items-center gap-3 text-slate-700 transition-colors hover:text-[#128C4A]"
                       >
                         <MessageCircle className="h-4 w-4 text-[#25D366]" />
-                        <span>{displayPhone}</span>
+                        <span>WhatsApp · {displayPhone}</span>
                       </a>
                       <a
                         href={`mailto:${displayEmail}`}
                         onClick={() => {
-                    if (hasAnalyticsConsent()) trackEmailClick.mutate();
-                  }}
-                        className="flex items-center gap-3 text-slate-700"
+                          if (hasAnalyticsConsent()) trackEmailClick.mutate();
+                        }}
+                        className="flex items-center gap-3 text-slate-700 transition-colors hover:text-[#246bce]"
                       >
                         <Mail className="h-4 w-4 text-[var(--accent-dark)]" />
                         <span>{displayEmail}</span>
