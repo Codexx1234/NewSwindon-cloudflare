@@ -892,8 +892,8 @@ export const appRouter = router({
           const synonymGroups = [
             ["virtual", "online", "remoto", "distancia", "zoom", "internet", "videollamada"],
             ["presencial", "sede", "instituto", "ubicacion", "direccion", "mapa"],
-            ["ninos", "chicos", "infantil", "infancia", "peques"],
-            ["adultos", "adulto", "mayores", "grandes"],
+            ["ninos", "chicos", "infantil", "infancia", "peques", "nene", "nena", "hijo", "hija", "menores"],
+            ["adultos", "adulto", "adolescente", "adolescentes", "joven", "jovenes", "mayores", "grandes"],
             ["precio", "precios", "arancel", "aranceles", "cuota", "costo", "valor"],
             ["horario", "horarios", "turno", "turnos", "dias", "atencion"],
             ["inscripcion", "inscribirme", "anotarme", "matricula", "vacante"],
