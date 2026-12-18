@@ -221,7 +221,7 @@ function ContentLibraryEditor() {
         category: item.category ?? "",
         displayOrder: String(item.displayOrder ?? 0),
       },
-    ])));
+    ])) as Record<number, FaqDraft>);
   }, [faqQuery.data]);
 
   useEffect(() => {
@@ -235,7 +235,7 @@ function ContentLibraryEditor() {
         rating: String(item.rating ?? 5),
         displayOrder: String(item.displayOrder ?? 0),
       },
-    ])));
+    ])) as Record<number, TestimonialDraft>);
   }, [testimonialQuery.data]);
 
   useEffect(() => {
@@ -247,7 +247,7 @@ function ContentLibraryEditor() {
         caption: item.caption ?? "",
         displayOrder: String(item.displayOrder ?? 0),
       },
-    ])));
+    ])) as Record<number, GalleryDraft>);
   }, [galleryQuery.data]);
 
   const refreshFaqs = async () => {
