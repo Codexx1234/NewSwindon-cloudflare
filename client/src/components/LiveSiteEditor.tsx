@@ -137,8 +137,8 @@ export default function LiveSiteEditor() {
             </select>
           </div>
           <Button type="button" variant="outline" size="sm" asChild><a href={pagePath} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Abrir página</a></Button>
-          <Button type="button" variant="outline" size="sm" disabled={!dirty || save.isPending} onClick={discard}><RotateCcw className="mr-2 h-4 w-4" />Descartar</Button>
-          <Button type="button" size="sm" disabled={!dirty || save.isPending || query.isLoading} onClick={() => save.mutate({ pagePath, edits: draftEdits })}>
+          <Button type="button" variant="outline" size="sm" disabled={!dirty || save.isPending || query.isError} onClick={discard}><RotateCcw className="mr-2 h-4 w-4" />Descartar</Button>
+          <Button type="button" size="sm" disabled={!dirty || save.isPending || query.isLoading || query.isError} onClick={() => save.mutate({ pagePath, edits: draftEdits })}>
             {save.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Guardar cambios
           </Button>
@@ -148,6 +148,14 @@ export default function LiveSiteEditor() {
           <span>{dirty ? "Hay cambios sin guardar." : "Todos los cambios están guardados."}</span>
           <span>{draftEdits.length} ajustes guardados en esta página</span>
         </div>
+        {query.isError && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            <span>No se pudieron cargar los cambios guardados: {query.error.message}</span>
+            <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>
+              Reintentar
+            </Button>
+          </div>
+        )}
 
         {selected && (
           <div className="grid gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
