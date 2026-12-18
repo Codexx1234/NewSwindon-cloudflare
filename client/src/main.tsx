@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
-import App from "./App";
 import { getLoginUrl } from "./const";
 import { fetchWithClientTimeout } from "./lib/apiFetch";
 import "./index.css";
@@ -87,10 +86,28 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-createRoot(document.getElementById("root")!).render(
-  <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </trpc.Provider>
-);
+const rootElement = document.getElementById("root");
+
+async function bootstrap() {
+  if (!rootElement) return;
+
+  try {
+    const { default: App } = await import("./App");
+    createRoot(rootElement).render(
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+        <QueryClientProvider client={queryClient}>
+          <App />
+        </QueryClientProvider>
+      </trpc.Provider>
+    );
+  } catch (error) {
+    console.error("[NewSwindon] No se pudo iniciar la aplicación", error);
+    const message = error instanceof Error ? error.message : "Error de carga desconocido";
+    const errorNode = document.createElement("p");
+    errorNode.textContent = `No se pudo cargar la aplicación: ${message}`;
+    errorNode.style.cssText = "margin:24px auto;max-width:720px;padding:16px;border:1px solid #e8b4aa;border-radius:12px;color:#8f2d22;background:#fff5f2;font:14px Arial,sans-serif";
+    rootElement.appendChild(errorNode);
+  }
+}
+
+void bootstrap();
