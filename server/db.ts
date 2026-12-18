@@ -100,14 +100,6 @@ function usesLocalPostgres(databaseUrl: string): boolean {
   }
 }
 
-function usesPooledPostgres(databaseUrl: string): boolean {
-  try {
-    return new URL(databaseUrl).hostname.toLowerCase().includes("-pooler");
-  } catch {
-    return false;
-  }
-}
-
 function normalizeUserEmail(email: string) {
   return email.trim().toLowerCase();
 }
