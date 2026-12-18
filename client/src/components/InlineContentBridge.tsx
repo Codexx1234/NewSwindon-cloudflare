@@ -43,10 +43,6 @@ function selectorFor(node: Element) {
   return "body > " + parts.join(" > ");
 }
 
-function isEditableText(node: Element) {
-  return node.matches("h1,h2,h3,h4,h5,p,li,a,button,span,strong,em,label,small,figcaption,blockquote");
-}
-
 export default function InlineContentBridge() {
   const [pagePath] = useState(() =>
     typeof window === "undefined" ? "/" : window.location.pathname
