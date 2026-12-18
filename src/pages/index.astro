@@ -15,8 +15,8 @@ import {
   styleFromTextProperties,
 } from "../../shared/pageContent";
 
-const title = "Academia de Inglés en Carapachay | NewSwindon";
-const description = "Aprendé inglés en NewSwindon, academia de Carapachay con grupos reducidos, clases para todas las edades y preparación para exámenes Cambridge.";
+const title = "Academia de Inglés en Munro | NewSwindon";
+const description = "Aprendé inglés en NewSwindon, academia de Munro con grupos reducidos, clases para todas las edades y preparación para exámenes Cambridge.";
 const settings = Object.fromEntries((await getAllSettings()).map(({ key, value }) => [key, value]));
 const publishedHomeContent = await getPublishedPageContent("home");
 const homeContent = createContentLookup(publishedHomeContent);
@@ -36,7 +36,7 @@ const contentSectionStyle = (componentId: string) =>
   sectionStyle(homeContent.get(componentId));
 const phone = settings.site_phone || "15 3070-7350";
 const email = settings.site_email || "swindoncollege2@gmail.com";
-const address = settings.site_address || "Carapachay, Buenos Aires, Argentina";
+const address = settings.site_address || "Munro, Buenos Aires, Argentina";
 const hours = settings.site_hours || "Lunes a viernes de 9:00 a 21:00";
 const latitude = Number(settings.site_latitude);
 const longitude = Number(settings.site_longitude);
@@ -73,12 +73,12 @@ const structuredData = [
     telephone: phone,
     address: {
       "@type": "PostalAddress",
-      streetAddress: address,
-      addressLocality: "Carapachay",
+      streetAddress: "Carlos Tejedor 3062",
+      addressLocality: "Munro",
       addressRegion: "Buenos Aires",
       addressCountry: "AR",
     },
-    areaServed: "Carapachay, Buenos Aires, Argentina",
+    areaServed: "Munro, Buenos Aires, Argentina",
   },
   {
     "@type": "WebSite",
@@ -109,10 +109,16 @@ const benefits = [
 
 <PublicLayout title={title} description={description} canonicalPath="/" structuredData={structuredData} preloadImage={heroImageLoading === "eager" ? heroImage : undefined}>
   <PublicShell showChatbot={showChatbot}>
+    <div class="bg-[#102a5c] px-4 py-3 text-center text-sm font-semibold text-white sm:text-base">
+      <a href="#contacto" class="inline-flex items-center justify-center gap-2 underline decoration-[#f6c85f] decoration-2 underline-offset-4 transition-colors hover:text-[#f6c85f]" aria-label="Ver ubicación de NewSwindon en Carlos Tejedor 3062, Munro">
+        <span aria-hidden="true">📍</span>
+        <span>Estamos en Carlos Tejedor 3062, Munro, Buenos Aires</span>
+      </a>
+    </div>
     <section id="inicio" data-editor-id="home.hero.section" style={contentSectionStyle("home.hero.section")} hidden={!contentVisible("home.hero.section")} class="organic-home-hero relative overflow-hidden text-white">
       <div class="container relative z-10 grid gap-12 py-16 md:py-24 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-16 lg:py-28">
         <div class="max-w-2xl reveal-on-load">
-          {contentVisible("home.hero.eyebrow") && <p data-editor-id="home.hero.eyebrow" style={contentTextStyle("home.hero.eyebrow")} class="organic-eyebrow organic-eyebrow-dark">{contentText("home.hero.eyebrow", "Instituto de inglés en Carapachay")}</p>}
+          {contentVisible("home.hero.eyebrow") && <p data-editor-id="home.hero.eyebrow" style={contentTextStyle("home.hero.eyebrow")} class="organic-eyebrow organic-eyebrow-dark">{contentText("home.hero.eyebrow", "Instituto de inglés en Munro")}</p>}
           {contentVisible("home.hero.title") && <h1 data-editor-id="home.hero.title" style={contentTextStyle("home.hero.title")} class="mt-6 max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.06em] md:text-7xl">{contentText("home.hero.title", "Inglés que acompaña cada etapa.")}</h1>}
           {contentVisible("home.hero.description") && <p data-editor-id="home.hero.description" style={contentTextStyle("home.hero.description")} class="mt-7 max-w-xl text-lg leading-8 text-blue-50 md:text-xl">{contentText("home.hero.description", "Una propuesta clara para cada etapa: aprender, rendir, trabajar y comunicarse mejor con el acompañamiento de docentes que conocen tu recorrido.")}</p>}
           <div class="mt-9 flex flex-col gap-3 sm:flex-row">
