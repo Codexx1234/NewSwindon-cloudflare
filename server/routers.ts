@@ -848,10 +848,20 @@ export const appRouter = router({
           },
           {
             question: "¿Cuál es la dirección exacta?",
-            answer: `La dirección publicada es ${pageSettings.site_address || "Carapachay, Buenos Aires, Argentina"}. También podés abrir el mapa desde la sección de contacto.`,
+            answer: "La dirección de NewSwindon es Carlos Tejedor 3062, Munro, Buenos Aires, Argentina. También podés abrir el mapa desde la sección de contacto.",
             keywords: "dirección, direccion, ubicación, ubicacion, donde, dónde, mapa",
           },
         ];
+        // The institute's public location is canonical and must not fall back to
+        // legacy FAQ or settings values from the previous Carapachay address.
+        const canonicalAddress =
+          "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
+        pageSettings.site_address = canonicalAddress;
+        faqs = faqs.map(faq =>
+          /ubicaci[oó]n|direcci[oó]n|d[oó]nde.*(?:queda|est[aá]n)|(?:queda|est[aá]n).*d[oó]nde/i.test(faq.question)
+            ? { ...faq, answer: `NewSwindon está en ${canonicalAddress}. Podés abrir el mapa desde la sección de contacto.` }
+            : faq
+        );
         const knowledge = [...faqs, ...builtInKnowledge, ...dynamicPageKnowledge];
 
         const findFaqMatch = (userMessage: string): string | null => {
