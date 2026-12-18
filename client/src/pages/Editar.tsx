@@ -779,10 +779,10 @@ export default function Editar() {
       </header>
 
       <main className="mx-auto max-w-[1600px] space-y-8 overflow-x-hidden p-4 md:p-6">
-        <SiteSettingsEditor />
-        <ContactInbox />
-        <ContentLibraryEditor />
         <LiveSiteEditor />
+        <ContactInbox />
+        <SiteSettingsEditor />
+        <ContentLibraryEditor />
       </main>
     </div>
   );
