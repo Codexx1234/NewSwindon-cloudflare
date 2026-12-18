@@ -1065,7 +1065,7 @@ INSTRUCCIONES:
   }),
 
   pages: router({
-    getContent: superAdminProcedure
+    getContent: adminProcedure
       .input(z.object({ pageSlug: z.enum(["home", "empresas"]) }))
       .query(async ({ input }) => db.getPageContent(input.pageSlug)),
 
@@ -1073,7 +1073,7 @@ INSTRUCCIONES:
       .input(z.object({ pageSlug: z.enum(["home", "empresas"]) }))
       .query(async ({ input }) => db.getPublishedPageContent(input.pageSlug)),
 
-    updateComponentProperties: superAdminProcedure
+    updateComponentProperties: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1108,7 +1108,7 @@ INSTRUCCIONES:
         return updated;
       }),
 
-    reorderComponents: superAdminProcedure
+    reorderComponents: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1145,7 +1145,7 @@ INSTRUCCIONES:
         return { success: true };
       }),
 
-    duplicateComponent: superAdminProcedure
+    duplicateComponent: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1174,7 +1174,7 @@ INSTRUCCIONES:
         return duplicated;
       }),
 
-    deleteComponent: superAdminProcedure
+    deleteComponent: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1203,7 +1203,7 @@ INSTRUCCIONES:
         return { success: true };
       }),
 
-    getVersionHistory: superAdminProcedure
+    getVersionHistory: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1214,7 +1214,7 @@ INSTRUCCIONES:
         db.getPageVersionHistory(input.pageSlug, input.componentId)
       ),
 
-    restoreVersion: superAdminProcedure
+    restoreVersion: adminProcedure
       .input(
         z.object({
           pageSlug: z.enum(["home", "empresas"]),
@@ -1249,7 +1249,7 @@ INSTRUCCIONES:
         return restored;
       }),
 
-    publishPage: superAdminProcedure
+    publishPage: adminProcedure
       .input(z.object({ pageSlug: z.enum(["home", "empresas"]) }))
       .mutation(async ({ input, ctx }) => {
         const result = await db.publishPageContent(
