@@ -43,10 +43,6 @@ export function TestimonialsCarousel() {
     return () => window.removeEventListener("message", handleEditorRefresh);
   }, [testimonialsQuery.refetch]);
 
-  // Never publish fictional placeholder reviews. The section appears only when
-  // there are active testimonials managed from the editor.
-  if (testimonialsQuery.isLoading || testimonials.length === 0) return null;
-
   const nextSlide = useCallback(() => {
     setCurrentIndex(prev => (prev + 1) % testimonials.length);
   }, [testimonials.length]);
@@ -63,17 +59,21 @@ export function TestimonialsCarousel() {
   }, [currentIndex, testimonials.length]);
 
   useEffect(() => {
-    if (!isAutoPlaying || !isVisible) return;
+    if (!isAutoPlaying || !isVisible || testimonials.length === 0) return;
 
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying, isVisible, nextSlide]);
+  }, [isAutoPlaying, isVisible, nextSlide, testimonials.length]);
 
   const handleManualNavigation = (action: () => void) => {
     setIsAutoPlaying(false);
     action();
     setTimeout(() => setIsAutoPlaying(true), 10000);
   };
+
+  // Never publish fictional placeholder reviews. Keep hooks unconditional
+  // while loading; the section appears only when active database records exist.
+  if (testimonialsQuery.isLoading || testimonials.length === 0) return null;
 
   return (
     <section id="testimonios" className="page-band bg-muted/25 py-12 md:py-14">
