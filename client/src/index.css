@@ -1207,6 +1207,53 @@ button:hover,
   background: linear-gradient(135deg, #0f3460 0%, #102a5c 54%, #0f172a 100%);
 }
 
+/* Course landings use one continuous visual field. The fades live between
+   sections so color changes never read as hard rectangular blocks. */
+.course-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.course-section::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -5.5rem 0 auto;
+  height: 8rem;
+  pointer-events: none;
+}
+
+.course-section > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.course-section-light::before {
+  background: linear-gradient(180deg, #102a5c 0%, #d8e3ef 42%, #fbf7f0 100%);
+}
+
+.course-section-dark::before {
+  background: linear-gradient(180deg, #fbf7f0 0%, #d8e3ef 35%, #102a5c 100%);
+}
+
+.course-section-contact::before {
+  background: linear-gradient(180deg, #102a5c 0%, #c77b55 46%, #f4dfc9 100%);
+}
+
+.course-hero {
+  padding-bottom: 5rem;
+}
+
+.course-hero::after {
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 6rem;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  background: linear-gradient(180deg, transparent, rgba(216, 227, 239, 0.88));
+}
+
 .organic-hero-surface::after {
   content: "";
   position: absolute;
@@ -1217,6 +1264,17 @@ button:hover,
   border-radius: 42% 58% 62% 38% / 45% 36% 64% 55%;
   transform: rotate(12deg);
   pointer-events: none;
+}
+
+.organic-hero-surface.course-hero::after {
+  inset: auto 0 -1px;
+  width: 100%;
+  height: 6rem;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  background: linear-gradient(180deg, transparent, rgba(216, 227, 239, 0.88));
 }
 
 .organic-card {

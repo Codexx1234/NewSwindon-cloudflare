@@ -1126,7 +1126,7 @@ export default function VisualPageEditor({
         </CardContent>
       </Card>
 
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(15rem,19rem)_minmax(0,1fr)_minmax(19rem,24rem)]">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(38rem,1fr)_minmax(19rem,23rem)] xl:items-start">
         <Card className="min-w-0 overflow-hidden xl:sticky xl:top-4 xl:self-start">
           <CardHeader className="border-b bg-slate-50 pb-4">
             <CardTitle className="flex items-center justify-between text-base">
