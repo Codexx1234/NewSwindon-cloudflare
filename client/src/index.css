@@ -1228,16 +1228,31 @@ button:hover,
   z-index: 1;
 }
 
-.course-section-light::before {
-  background: linear-gradient(180deg, #102a5c 0%, #d8e3ef 42%, #fbf7f0 100%);
-}
-
-.course-section-dark::before {
-  background: linear-gradient(180deg, #fbf7f0 0%, #d8e3ef 35%, #102a5c 100%);
-}
-
+.course-section-light::before,
+.course-section-dark::before,
 .course-section-contact::before {
-  background: linear-gradient(180deg, #102a5c 0%, #c77b55 46%, #f4dfc9 100%);
+  background: linear-gradient(180deg, rgba(251, 247, 240, 0), #fbf7f0 88%);
+}
+
+.course-section-light,
+.course-section-dark,
+.course-section-contact {
+  background: #fbf7f0 !important;
+  background-image: none !important;
+}
+
+.course-section-dark {
+  color: #102a5c !important;
+}
+
+.course-section-dark .text-blue-50 {
+  color: #526981 !important;
+}
+
+.course-section-dark [class*="bg-white/10"] {
+  border-color: rgba(16, 42, 92, 0.12);
+  background: #ffffff;
+  color: #102a5c;
 }
 
 .course-hero {
@@ -1274,7 +1289,7 @@ button:hover,
   border: 0;
   border-radius: 0;
   transform: none;
-  background: linear-gradient(180deg, transparent, rgba(216, 227, 239, 0.88));
+  background: linear-gradient(180deg, transparent, #fbf7f0 92%);
 }
 
 .organic-card {

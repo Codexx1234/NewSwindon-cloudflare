@@ -38,6 +38,8 @@ const SUGGESTED_PROMPTS = [
   "Necesito preparar Cambridge",
 ];
 
+const REAL_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+
 export function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
@@ -177,7 +179,7 @@ export function Chatbot() {
 
   const handleLeadSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!leadName.trim() || !leadEmail.trim()) return;
+    if (!leadName.trim() || !REAL_EMAIL_PATTERN.test(leadEmail.trim())) return;
 
     leadMutation.mutate({
       fullName: leadName.trim(),
@@ -298,11 +300,13 @@ export function Chatbot() {
                   onChange={event => setLeadEmail(event.target.value)}
                   placeholder="Email"
                   type="email"
+                  pattern="[^\s@]+@[^\s@]+\.[A-Za-z]{2,}"
                   autoComplete="email"
                   maxLength={254}
                   className="h-11 rounded-xl"
                   required
                 />
+                <p className="text-xs text-slate-500">Usá un email real, por ejemplo nombre@gmail.com o nombre@outlook.com.</p>
                 <Input
                   value={leadPhone}
                   onChange={event => setLeadPhone(event.target.value)}
@@ -314,7 +318,7 @@ export function Chatbot() {
                 />
                 <Button
                   type="submit"
-                  disabled={leadMutation.isPending || !leadName.trim() || !leadEmail.trim()}
+                  disabled={leadMutation.isPending || !leadName.trim() || !REAL_EMAIL_PATTERN.test(leadEmail.trim())}
                   className="h-11 w-full rounded-xl"
                 >
                   {leadMutation.isPending ? (
