@@ -1,0 +1,32 @@
+# NewSwindon Project Rules for AI
+
+You are an expert full-stack developer working on the NewSwindon Language Institute platform. Follow these rules to maintain code quality and consistency.
+
+## Tech Stack
+- **Frontend:** React 19, Vite, Astro, Tailwind CSS, Framer Motion, Shadcn/UI.
+- **Backend:** Node.js, Express, tRPC (v11).
+- **Database:** PostgreSQL 18 on Neon, using Drizzle ORM with `postgres-js`.
+- **Validation:** Zod.
+
+## Coding Standards
+- **TypeScript:** Use strict typing. Avoid `any` unless absolutely necessary.
+- **Components:** Use functional components with hooks. Prefer modularity.
+- **API:** Client-server application APIs use tRPC unless an existing dedicated Express endpoint is the established pattern.
+- **Database:** Keep database access in `server/db.ts` or the repository/service layer. Do not introduce MySQL/TiDB syntax or drivers. Runtime traffic uses `DATABASE_URL`; schema preparation prefers `DATABASE_MIGRATION_URL` or `DATABASE_URL_UNPOOLED` when configured.
+- **Migrations:** Production schema/seed preparation is idempotent and guarded by `scripts/render-db-prepare.mjs`. Do not run destructive migrations automatically.
+- **Styling:** Use Tailwind CSS utility classes and follow the existing design system.
+- **Documentation:** Add comments where behavior or operational constraints are non-obvious.
+
+## Project Structure
+- `client/src/components/`: UI components.
+- `client/src/hooks/`: Custom React hooks.
+- `server/_core/`: Core services (auth, email, env).
+- `server/db.ts`: PostgreSQL/Drizzle database layer.
+- `drizzle/schema.ts`: canonical PostgreSQL schema.
+- `drizzle/migrations/`: reserved for future PostgreSQL Drizzle Kit output. Root `drizzle/*.sql` and `drizzle/meta/` are legacy MySQL/TiDB history only.
+- `shared/`: Shared types and constants.
+
+## AI Interaction
+- When modifying code, explain *why* the change is being made.
+- Always check the current PostgreSQL schema and `server/db.ts` before adding database operations.
+- Never treat legacy MySQL/TiDB artifacts as the active production database definition.

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">NewSwindon English Academy</title>
+  <desc id="desc">Inglés para cada etapa, con acompañamiento cercano y objetivos concretos.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f3460"/>
+      <stop offset="0.58" stop-color="#102a5c"/>
+      <stop offset="1" stop-color="#7557d8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00b8df"/>
+      <stop offset="1" stop-color="#dd3f8f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1020" cy="110" r="210" fill="#00b8df" opacity=".18"/>
+  <path d="M775 563c-54-92-33-188 74-249 108-62 215-49 292 39 67 76 48 156-57 210H775Z" fill="none" stroke="#f6c85f" stroke-width="20" opacity=".9"/>
+  <rect x="78" y="72" width="84" height="84" rx="25" fill="#f6c85f"/>
+  <path d="M103 94h34v40h-34zM108 101h24M108 112h24M108 123h16" fill="none" stroke="#102a5c" stroke-width="4" stroke-linecap="round"/>
+  <text x="188" y="121" fill="#fff" font-family="Arial, sans-serif" font-size="44" font-weight="800">NewSwindon</text>
+  <text x="191" y="154" fill="#bdefff" font-family="Arial, sans-serif" font-size="18" letter-spacing="6">ENGLISH ACADEMY</text>
+  <text x="80" y="294" fill="#fff" font-family="Arial, sans-serif" font-size="62" font-weight="800">Inglés que acompaña</text>
+  <text x="80" y="367" fill="#fff" font-family="Arial, sans-serif" font-size="62" font-weight="800">cada etapa.</text>
+  <rect x="82" y="417" width="390" height="12" rx="6" fill="url(#accent)"/>
+  <text x="80" y="486" fill="#e6f5ff" font-family="Arial, sans-serif" font-size="27">Aprendizaje claro, cercano y sostenible.</text>
+  <text x="80" y="536" fill="#f6c85f" font-family="Arial, sans-serif" font-size="21" font-weight="700">Carapachay · Buenos Aires</text>
+</svg>

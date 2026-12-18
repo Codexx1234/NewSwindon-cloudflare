@@ -1,0 +1,44 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "newswindon-cloudflare",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/public",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "PUBLIC_SITE_URL": "https://newswindon.com",
+    "VITE_APP_ID": "newswindon-prod",
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    "SESSION_TTL_SECONDS": "86400"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "96a1cef4962a46ba8a2a85659677e6aa"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "newswindon-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "293ed062f42144b2a990bb5dcc0e7c03"
+    }
+  ]
+}

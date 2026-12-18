@@ -1,0 +1,129 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Test and Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: newswindon
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d newswindon"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      CI: true
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/newswindon
+      JWT_SECRET: test-secret-key-at-least-32-chars-long-for-ci
+      ADMIN_EMAIL: gabinicogomez@gmail.com
+      INITIAL_ADMIN_EMAIL: gabinicogomez@gmail.com
+      INITIAL_ADMIN_PASSWORD: ci-only-admin-password-2026-not-production
+      VITE_APP_ID: newswindon-ci
+      VITE_ANALYTICS_ENDPOINT: https://analytics.example.com
+      VITE_ANALYTICS_WEBSITE_ID: test-id
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.19.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --force
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level low
+
+      - name: Verify PostgreSQL migrations
+        run: pnpm db:migrate:check
+
+      - name: Typecheck
+        run: pnpm check
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build the project
+        run: pnpm build
+
+      - name: Smoke test built server
+        run: |
+          NODE_ENV=production E2E_TEST=true node dist/index.js > /tmp/newswindon-server.log 2>&1 &
+          SERVER_PID=$!
+          cleanup() {
+            kill "$SERVER_PID" 2>/dev/null || true
+            wait "$SERVER_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/health > /tmp/newswindon-health.json; then
+              break
+            fi
+            sleep 2
+          done
+          test -s /tmp/newswindon-health.json
+          SMOKE_BASE_URL=http://127.0.0.1:3000 pnpm smoke
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Lighthouse CI
+        run: pnpm lighthouse
+
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: lighthouse-report
+          path: artifacts/lighthouse/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Run E2E tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

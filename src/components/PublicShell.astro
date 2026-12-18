@@ -1,0 +1,24 @@
+---
+import {
+  PublicFloatingIsland,
+  PublicFooterIsland,
+  PublicHeaderIsland,
+} from "../../client/src/components/AstroPublicApp";
+
+export interface Props {
+  showChatbot?: boolean;
+}
+
+const { showChatbot = true } = Astro.props;
+const initialPath = Astro.url.pathname;
+---
+
+<div class="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+  <PublicHeaderIsland initialPath={initialPath} client:load />
+  <main id="main-content" class="min-h-[60vh] bg-[#f5fbfb] pb-[calc(4rem+env(safe-area-inset-bottom))] md:bg-transparent md:pb-0">
+    <slot />
+  </main>
+  <PublicFooterIsland initialPath={initialPath} client:idle />
+  <PublicFloatingIsland initialPath={initialPath} showChatbot={showChatbot} client:load />
+</div>
