@@ -780,6 +780,11 @@ export const appRouter = router({
             keywords: "edad mínima, edad minima, niños, ninos, 3 años, tres años, empezar",
           },
           {
+            question: "¿Puedo estudiar de manera presencial o virtual?",
+            answer: "Sí. Podés cursar de forma presencial en Carlos Tejedor 3062, Munro, o estudiar en modalidad virtual a distancia. Escribinos para orientarte sobre la opción disponible según el curso.",
+            keywords: "presencial, virtual, online, en linea, a distancia, remoto, zoom, internet, modalidad",
+          },
+          {
             question: "¿Cómo son las clases para niños?",
             answer: "La propuesta para niños adapta las actividades a cada etapa, con juegos, canciones, hábitos de aula, grupos reducidos y acompañamiento cercano.",
             keywords: "niños, ninos, chicos, juegos, canciones, grupos reducidos, infancia",
@@ -797,7 +802,7 @@ export const appRouter = router({
           {
             question: "¿Dónde queda NewSwindon?",
             answer: "NewSwindon está en Carlos Tejedor 3062, Munro, Buenos Aires, Argentina. Podés abrir la ubicación en Google Maps desde el menú o la sección de contacto.",
-            keywords: "donde, dirección, direccion, ubicación, ubicacion, carapachay",
+            keywords: "donde, dirección, direccion, ubicación, ubicacion, munro, mapa",
           },
           {
             question: "¿Preparan exámenes Cambridge?",
@@ -871,60 +876,67 @@ export const appRouter = router({
         const knowledge = [...faqs, ...builtInKnowledge, ...dynamicPageKnowledge];
 
         const findFaqMatch = (userMessage: string): string | null => {
-          const normalizedMessage = userMessage
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^a-z0-9\s]/g, " ");
-          const messageWords = normalizedMessage
-            .split(/\s+/)
-            .filter(word => word.length >= 2);
-          const messageWordSet = new Set(messageWords);
+          const normalize = (value: string) =>
+            value.toLowerCase()
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .replace(/[^a-z0-9\s]/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+          const stopWords = new Set([
+            "que", "como", "para", "por", "con", "del", "las", "los", "una",
+            "uno", "unos", "unas", "hay", "tienen", "tiene", "puedo", "quiero",
+            "necesito", "ustedes", "desde", "sobre", "me", "mi", "en", "de", "el",
+            "la", "y", "o", "es", "son", "se", "al", "un",
+          ]);
+          const synonymGroups = [
+            ["virtual", "online", "remoto", "distancia", "zoom", "internet", "videollamada"],
+            ["presencial", "sede", "instituto", "ubicacion", "direccion", "mapa"],
+            ["ninos", "chicos", "infantil", "infancia", "peques"],
+            ["adultos", "adulto", "mayores", "grandes"],
+            ["precio", "precios", "arancel", "aranceles", "cuota", "costo", "valor"],
+            ["horario", "horarios", "turno", "turnos", "dias", "atencion"],
+            ["inscripcion", "inscribirme", "anotarme", "matricula", "vacante"],
+            ["cambridge", "first", "fce", "proficiency", "examen", "certificacion"],
+            ["conversacion", "speaking", "hablar", "fluidez", "charlar"],
+          ];
+          const words = (value: string) =>
+            normalize(value).split(" ").filter(word => word.length >= 2 && !stopWords.has(word));
+          const expand = (source: string[]) => {
+            const result = new Set(source);
+            for (const group of synonymGroups) {
+              if (group.some(word => result.has(word))) {
+                group.forEach(word => result.add(word));
+              }
+            }
+            return result;
+          };
+          const normalizedMessage = normalize(userMessage);
+          const messageWords = words(userMessage);
+          const messageSet = expand(messageWords);
           let bestMatch: { answer: string; score: number } | null = null;
 
           for (const faq of knowledge) {
+            const questionWords = words(faq.question);
+            const questionSet = expand(questionWords);
+            const answerSet = new Set(words(faq.answer).slice(0, 80));
+            const keywordList = (faq.keywords || "").split(",").map(item => normalize(item)).filter(Boolean);
             let score = 0;
-            const keywords = (faq.keywords || "")
-              .split(",")
-              .map(keyword =>
-                keyword
-                  .trim()
-                  .toLowerCase()
-                  .normalize("NFD")
-                  .replace(/[\u0300-\u036f]/g, "")
-              )
-              .filter(keyword => keyword.length >= 2);
-            for (const keyword of keywords) {
-              if (normalizedMessage.includes(keyword)) score += 10;
+
+            for (const keyword of keywordList) {
+              if (normalizedMessage.includes(keyword)) score += keyword.includes(" ") ? 5 : 2.5;
+              else if (words(keyword).some(word => messageSet.has(word))) score += 1.1;
             }
 
-            const questionWords = faq.question
-              .toLowerCase()
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, "")
-              .replace(/[^a-z0-9\s]/g, " ")
-              .split(/\s+/)
-              .filter(word => word.length >= 2);
-            const matchingWords = questionWords.filter(word =>
-              messageWordSet.has(word)
-            ).length;
-            if (questionWords.length > 0) {
-              score += (matchingWords / questionWords.length) * 5;
-            }
+            const questionOverlap = [...questionSet].filter(word => messageSet.has(word)).length;
+            const questionCoverage = questionSet.size ? questionOverlap / questionSet.size : 0;
+            const queryCoverage = messageSet.size ? questionOverlap / messageSet.size : 0;
+            score += questionCoverage * 4 + queryCoverage * 2;
 
-            const answerWords = faq.answer
-              .toLowerCase()
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, "")
-              .replace(/[^a-z0-9\s]/g, " ")
-              .split(/\s+/)
-              .filter(word => word.length >= 3)
-              .slice(0, 20);
-            for (const answerWord of answerWords) {
-              if (messageWordSet.has(answerWord)) score += 0.5;
-            }
+            const answerOverlap = [...answerSet].filter(word => messageSet.has(word)).length;
+            score += Math.min(answerOverlap, 5) * 0.25;
 
-            if (score >= 1.5 && (!bestMatch || score > bestMatch.score)) {
+            if (score >= 2.6 && (!bestMatch || score > bestMatch.score)) {
               bestMatch = { answer: faq.answer, score };
             }
           }
