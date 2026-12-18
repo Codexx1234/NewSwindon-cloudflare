@@ -13,49 +13,6 @@ interface Testimonial {
   rating: number | null;
 }
 
-const DEFAULT_TESTIMONIALS: Testimonial[] = [
-  {
-    id: 1,
-    authorName: "María González",
-    authorRole: "Mamá de Sofía (8 años)",
-    content:
-      "Mi hija empezó a los 5 años y hoy habla inglés con mucha más seguridad. Los profesores son dedicados y el ambiente acompaña de verdad.",
-    rating: 5,
-  },
-  {
-    id: 2,
-    authorName: "Carlos Rodríguez",
-    authorRole: "Gerente de RR. HH.",
-    content:
-      "Trabajamos con NewSwindon para la capacitación del personal y el nivel de profesionalismo fue consistente desde el diagnóstico hasta el seguimiento.",
-    rating: 5,
-  },
-  {
-    id: 3,
-    authorName: "Luciana Fernández",
-    authorRole: "Estudiante universitaria",
-    content:
-      "Gracias a NewSwindon aprobé el First Certificate en mi primer intento. La preparación fue clara y siempre tuve respuesta cuando lo necesité.",
-    rating: 5,
-  },
-  {
-    id: 4,
-    authorName: "Roberto Martínez",
-    authorRole: "Profesional IT",
-    content:
-      "El taller de conversación me ayudó a perder el miedo a hablar en inglés. Hoy participo en reuniones internacionales con mucha más confianza.",
-    rating: 5,
-  },
-  {
-    id: 5,
-    authorName: "Ana Pérez",
-    authorRole: "Mamá de Tomás y Martina",
-    content:
-      "Mis dos hijos van a NewSwindon y están encantados. El método es dinámico y los grupos reducidos hacen una diferencia enorme.",
-    rating: 5,
-  },
-];
-
 export function TestimonialsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -63,15 +20,32 @@ export function TestimonialsCarousel() {
 
   // Keep the public page useful while a sleeping Render/Neon instance wakes up.
   // Real database testimonials replace the local fallback as soon as they arrive.
-  const { data: dbTestimonials } = trpc.testimonials.list.useQuery(undefined, {
+  const testimonialsQuery = trpc.testimonials.list.useQuery(undefined, {
     retry: 1,
     refetchOnWindowFocus: false,
   });
+  const testimonials = testimonialsQuery.data ?? [];
 
-  const testimonials =
-    dbTestimonials && dbTestimonials.length > 0
-      ? dbTestimonials
-      : DEFAULT_TESTIMONIALS;
+  // The editor refreshes the embedded live preview after testimonial changes.
+  useEffect(() => {
+    const handleEditorRefresh = (event: MessageEvent) => {
+      if (
+        event.origin !== window.location.origin ||
+        event.source !== window.parent ||
+        event.data?.type !== "newswindon-editor-refresh-testimonials"
+      ) {
+        return;
+      }
+      void testimonialsQuery.refetch();
+    };
+
+    window.addEventListener("message", handleEditorRefresh);
+    return () => window.removeEventListener("message", handleEditorRefresh);
+  }, [testimonialsQuery.refetch]);
+
+  // Never publish fictional placeholder reviews. The section appears only when
+  // there are active testimonials managed from the editor.
+  if (testimonialsQuery.isLoading || testimonials.length === 0) return null;
 
   const nextSlide = useCallback(() => {
     setCurrentIndex(prev => (prev + 1) % testimonials.length);
