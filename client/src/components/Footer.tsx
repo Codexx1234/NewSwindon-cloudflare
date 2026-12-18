@@ -42,14 +42,13 @@ const hasAnalyticsConsent = () =>
 export function Footer() {
   const { data: phone } = trpc.settings.get.useQuery({ key: "site_phone" });
   const { data: email } = trpc.settings.get.useQuery({ key: "site_email" });
-  const { data: address } = trpc.settings.get.useQuery({ key: "site_address" });
   const { data: hours } = trpc.settings.get.useQuery({ key: "site_hours" });
   const trackPhoneClick = trpc.metrics.trackPhoneClick.useMutation();
   const trackEmailClick = trpc.metrics.trackEmailClick.useMutation();
 
   const displayPhone = phone || "15 3070-7350";
   const displayEmail = email || "swindoncollege2@gmail.com";
-  const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
+  const displayAddress = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a viernes de 9:00 a 21:00";
   const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
   const currentYear = new Date().getFullYear();
