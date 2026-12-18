@@ -1335,7 +1335,7 @@ INSTRUCCIONES:
 
           if (
             edit.kind === "image" &&
-            !/^(https?:\\/\\/|\\/)(?!\\/)/i.test(edit.value)
+            !/^(https?:\/\/|\/)(?!\/)/i.test(edit.value)
           ) {
             throw new TRPCError({
               code: "BAD_REQUEST",
@@ -1344,7 +1344,7 @@ INSTRUCCIONES:
           }
           if (
             edit.kind === "href" &&
-            !/^(#|\\/)(?!\\/)|^https?:\\/\\/|^mailto:|^tel:/i.test(
+            !/^(#|\/)(?!\/)|^https?:\/\/|^mailto:|^tel:/i.test(
               edit.value
             )
           ) {
