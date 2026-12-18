@@ -8,7 +8,7 @@ const safeImage = (value: string) => /^(https?:\/\/|\/)(?!\/)/i.test(value);
 const safeHref = (value: string) => /^(#|\/)(?!\/)|^https?:\/\/|^mailto:|^tel:/i.test(value);
 
 function applyEdit(edit: InlineEdit) {
-  let node: Element | null = null;
+  let node: Element | null;
   try {
     node = document.querySelector(edit.selector);
   } catch {
