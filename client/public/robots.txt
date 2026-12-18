@@ -1,0 +1,11 @@
+# Robots.txt for NewSwindon - Academia de Inglés
+# https://newswindon.com
+
+User-agent: *
+Disallow: /admin
+Disallow: /api/
+Disallow: /_*
+Allow: /
+Allow: /assets/
+
+Sitemap: https://newswindon.com/sitemap.xml

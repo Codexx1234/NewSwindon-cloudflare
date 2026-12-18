@@ -1,0 +1,262 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import PublicShell from "../components/PublicShell.astro";
+import { PublicContactIsland, PublicGalleryIsland, PublicTestimonialsIsland } from "../../client/src/components/AstroPublicApp";
+import { getAllSettings, getPublishedPageContent } from "../../server/db";
+import {
+  buttonVariantClass,
+  createContentLookup,
+  createContentVisibilityLookup,
+  getProperty,
+  getText,
+  getImageUrl,
+  imageStyle,
+  sectionStyle,
+  styleFromTextProperties,
+} from "../../shared/pageContent";
+
+const title = "Academia de Inglés en Carapachay | NewSwindon";
+const description = "Aprendé inglés en NewSwindon, academia de Carapachay con grupos reducidos, clases para todas las edades y preparación para exámenes Cambridge.";
+const settings = Object.fromEntries((await getAllSettings()).map(({ key, value }) => [key, value]));
+const publishedHomeContent = await getPublishedPageContent("home");
+const homeContent = createContentLookup(publishedHomeContent);
+const homeVisibility = createContentVisibilityLookup(publishedHomeContent);
+const contentVisible = (componentId: string) => homeVisibility.get(componentId) ?? true;
+const contentText = (componentId: string, fallback: string) =>
+  getText(homeContent.get(componentId), fallback);
+const contentImage = (componentId: string, fallback: string) =>
+  getImageUrl(homeContent.get(componentId), fallback);
+const contentProperty = <T,>(componentId: string, key: string, fallback: T) =>
+  getProperty(homeContent.get(componentId), key, fallback);
+const contentTextStyle = (componentId: string) =>
+  styleFromTextProperties(homeContent.get(componentId));
+const contentImageStyle = (componentId: string) =>
+  imageStyle(homeContent.get(componentId));
+const contentSectionStyle = (componentId: string) =>
+  sectionStyle(homeContent.get(componentId));
+const phone = settings.site_phone || "15 3070-7350";
+const email = settings.site_email || "swindoncollege2@gmail.com";
+const address = settings.site_address || "Carapachay, Buenos Aires, Argentina";
+const hours = settings.site_hours || "Lunes a viernes de 9:00 a 21:00";
+const latitude = Number(settings.site_latitude);
+const longitude = Number(settings.site_longitude);
+const validLatitude = Number.isFinite(latitude) ? latitude : undefined;
+const validLongitude = Number.isFinite(longitude) ? longitude : undefined;
+const showChatbot = settings.feature_chatbot !== "false";
+const heroImage = contentImage("home.hero.image", "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=82");
+const imageLoading = (componentId: string, fallback: "lazy" | "eager") => {
+  const value = contentProperty(componentId, "loading", fallback);
+  return value === "lazy" || value === "eager" ? value : fallback;
+};
+const heroImageLoading = imageLoading("home.hero.image", "eager");
+const aboutImageLoading = imageLoading("home.about.image", "lazy");
+const companyImageLoading = imageLoading("home.company.image", "lazy");
+const heroImageAlt = contentProperty("home.hero.image", "imageAlt", "Estudiantes colaborando en una clase de inglés");
+const primaryCtaHref = contentProperty("home.hero.primaryCta", "href", "#contacto");
+const primaryCtaClass = buttonVariantClass(homeContent.get("home.hero.primaryCta"), "coral");
+const secondaryCtaHref = contentProperty("home.hero.secondaryCta", "href", "#cursos");
+const secondaryCtaClass = buttonVariantClass(homeContent.get("home.hero.secondaryCta"), "outline");
+const companyCtaClass = buttonVariantClass(homeContent.get("home.company.button"), "light");
+const aboutImage = contentImage("home.about.image", "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=82");
+const aboutImageAlt = contentProperty("home.about.image", "imageAlt", "Clase de inglés con trabajo colaborativo");
+const companyImage = contentImage("home.company.image", "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=82");
+const companyImageAlt = contentProperty("home.company.image", "imageAlt", "Equipo profesional en una capacitación");
+
+const structuredData = [
+  {
+    "@type": "LanguageSchool",
+    "@id": "https://newswindon.com/#organization",
+    name: "NewSwindon English Academy",
+    url: "https://newswindon.com/",
+    description,
+    email,
+    telephone: phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: address,
+      addressLocality: "Carapachay",
+      addressRegion: "Buenos Aires",
+      addressCountry: "AR",
+    },
+    areaServed: "Carapachay, Buenos Aires, Argentina",
+  },
+  {
+    "@type": "WebSite",
+    "@id": "https://newswindon.com/#website",
+    name: "NewSwindon English Academy",
+    url: "https://newswindon.com/",
+    inLanguage: "es-AR",
+    publisher: { "@id": "https://newswindon.com/#organization" },
+  },
+];
+
+const courses = [
+  ["01", "Inglés para niños", "Inglés para niños y adolescentes con clases cercanas, dinámicas y grupos reducidos."],
+  ["02", "Base sólida", "Cursos de inglés general por nivel para estudiar, viajar y comunicarse con más seguridad."],
+  ["03", "Fluidez real", "Conversación para ampliar vocabulario, perder el miedo y responder con naturalidad."],
+  ["04", "Exámenes Cambridge", "Preparación con simulacros, devoluciones y una estrategia clara para rendir."],
+  ["05", "Formación académica", "Acompañamiento para profesorados, traductorados, carreras y objetivos profesionales."],
+  ["06", "Inglés para trabajo", "Programas a medida para reuniones, clientes, presentaciones y equipos."],
+];
+
+const benefits = [
+  ["01", "Evaluación inicial", "Empezás con una orientación concreta sobre tu nivel, etapa y objetivo."],
+  ["02", "Grupos reducidos", "Cada clase deja espacio real para participar, preguntar y practicar."],
+  ["03", "Seguimiento docente", "Recibís devoluciones útiles para saber cómo avanzar y qué reforzar."],
+  ["04", "Horarios flexibles", "Encontrás opciones de mañana, tarde y noche para sostener la cursada."],
+];
+---
+
+<PublicLayout title={title} description={description} canonicalPath="/" structuredData={structuredData} preloadImage={heroImageLoading === "eager" ? heroImage : undefined}>
+  <PublicShell showChatbot={showChatbot}>
+    <section id="inicio" data-editor-id="home.hero.section" style={contentSectionStyle("home.hero.section")} hidden={!contentVisible("home.hero.section")} class="organic-home-hero relative overflow-hidden text-white">
+      <div class="container relative z-10 grid gap-12 py-16 md:py-24 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-16 lg:py-28">
+        <div class="max-w-2xl reveal-on-load">
+          {contentVisible("home.hero.eyebrow") && <p data-editor-id="home.hero.eyebrow" style={contentTextStyle("home.hero.eyebrow")} class="organic-eyebrow organic-eyebrow-dark">{contentText("home.hero.eyebrow", "Instituto de inglés en Carapachay")}</p>}
+          {contentVisible("home.hero.title") && <h1 data-editor-id="home.hero.title" style={contentTextStyle("home.hero.title")} class="mt-6 max-w-3xl text-5xl font-black leading-[0.98] tracking-[-0.06em] md:text-7xl">{contentText("home.hero.title", "Inglés que acompaña cada etapa.")}</h1>}
+          {contentVisible("home.hero.description") && <p data-editor-id="home.hero.description" style={contentTextStyle("home.hero.description")} class="mt-7 max-w-xl text-lg leading-8 text-blue-50 md:text-xl">{contentText("home.hero.description", "Una propuesta clara para cada etapa: aprender, rendir, trabajar y comunicarse mejor con el acompañamiento de docentes que conocen tu recorrido.")}</p>}
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            {contentVisible("home.hero.primaryCta") && <a data-editor-id="home.hero.primaryCta" href={primaryCtaHref} class:list={["organic-button", primaryCtaClass]}>{contentProperty("home.hero.primaryCta", "label", "Quiero asesoramiento")} <span aria-hidden="true">→</span></a>}
+            {contentVisible("home.hero.secondaryCta") && <a data-editor-id="home.hero.secondaryCta" href={secondaryCtaHref} class:list={["organic-button", secondaryCtaClass]}>{contentProperty("home.hero.secondaryCta", "label", "Ver programas")}</a>}
+          </div>
+          <div class="mt-9 grid gap-3 text-sm text-blue-50 sm:grid-cols-3">
+            {["01", "02", "03"].map(number => contentVisible(`home.hero.check.${number}`) && <span class="organic-check" data-editor-id={`home.hero.check.${number}`} style={contentTextStyle(`home.hero.check.${number}`)}><span aria-hidden="true">✓</span> {contentText(`home.hero.check.${number}`, number === "01" ? "Desde los 3 años" : number === "02" ? "Grupos pequeños" : "Objetivos visibles")}</span>)}
+          </div>
+        </div>
+        <div class="relative reveal-on-load reveal-from-right">
+          {contentVisible("home.hero.image") && <div class="organic-image-frame organic-image-frame-hero">
+            <img data-editor-id="home.hero.image" style={contentImageStyle("home.hero.image")} src={heroImage} alt={heroImageAlt} width="1400" height="900" sizes="(min-width: 1024px) 50vw, 100vw" loading={heroImageLoading} fetchpriority={heroImageLoading === "eager" ? "high" : undefined} decoding="async" />
+          </div>}
+          {(contentVisible("home.hero.noteTitle") || contentVisible("home.hero.noteValue") || contentVisible("home.hero.noteDescription")) && <div class="organic-floating-note organic-floating-note-yellow">
+            {contentVisible("home.hero.noteTitle") && <span data-editor-id="home.hero.noteTitle" style={contentTextStyle("home.hero.noteTitle")} class="text-xs font-black uppercase tracking-[0.16em] text-[#0f3460]">{contentText("home.hero.noteTitle", "Nuestra experiencia")}</span>}
+            {contentVisible("home.hero.noteValue") && <strong data-editor-id="home.hero.noteValue" style={contentTextStyle("home.hero.noteValue")} class="mt-1 block text-3xl tracking-[-0.05em] text-[#0f3460]">{contentText("home.hero.noteValue", "35+ años")}</strong>}
+            {contentVisible("home.hero.noteDescription") && <span data-editor-id="home.hero.noteDescription" style={contentTextStyle("home.hero.noteDescription")} class="mt-1 block text-sm leading-5 text-slate-700">{contentText("home.hero.noteDescription", "acompañando trayectorias con criterio académico y cercanía.")}</span>}
+          </div>}
+        </div>
+      </div>
+      <div class="organic-wave-bottom" aria-hidden="true"></div>
+    </section>
+
+    <section data-editor-id="home.stats.section" style={contentSectionStyle("home.stats.section")} hidden={!contentVisible("home.stats.section")} class="bg-[#fffaf4] py-8 md:py-10" aria-label="Datos destacados">
+      <div class="container">
+        <div class="organic-stats-band grid gap-6 rounded-[2rem] p-6 text-white shadow-2xl shadow-[#0f3460]/15 md:grid-cols-3 md:p-9">
+          {contentVisible("home.stats.experience") && <div data-editor-id="home.stats.experience" style={contentTextStyle("home.stats.experience")}><strong class="organic-stat-number-light">{contentText("home.stats.experience", "35+|años acompañando trayectorias").split("|")[0]}</strong><span class="block text-sm text-white/85">{contentText("home.stats.experience", "35+|años acompañando trayectorias").split("|").slice(1).join("|")}</span></div>}
+          {contentVisible("home.stats.students") && <div data-editor-id="home.stats.students" style={contentTextStyle("home.stats.students")}><strong class="organic-stat-number-light">{contentText("home.stats.students", "1000+|estudiantes formados").split("|")[0]}</strong><span class="block text-sm text-white/85">{contentText("home.stats.students", "1000+|estudiantes formados").split("|").slice(1).join("|")}</span></div>}
+          {contentVisible("home.stats.organizations") && <div data-editor-id="home.stats.organizations" style={contentTextStyle("home.stats.organizations")}><strong class="organic-stat-number-light">{contentText("home.stats.organizations", "50+|organizaciones capacitadas").split("|")[0]}</strong><span class="block text-sm text-white/85">{contentText("home.stats.organizations", "50+|organizaciones capacitadas").split("|").slice(1).join("|")}</span></div>}
+        </div>
+      </div>
+    </section>
+
+    <section id="cursos" data-editor-id="home.courses.section" style={contentSectionStyle("home.courses.section")} hidden={!contentVisible("home.courses.section")} class="organic-section organic-section-warm">
+      <div class="container">
+        <div class="organic-section-heading max-w-3xl">
+          {contentVisible("home.courses.eyebrow") && <p data-editor-id="home.courses.eyebrow" style={contentTextStyle("home.courses.eyebrow")} class="organic-eyebrow">{contentText("home.courses.eyebrow", "Programas")}</p>}
+          {contentVisible("home.courses.title") && <h2 data-editor-id="home.courses.title" style={contentTextStyle("home.courses.title")}>{contentText("home.courses.title", "Elegí el recorrido que mejor acompaña tu objetivo.")}</h2>}
+          {contentVisible("home.courses.description") && <p data-editor-id="home.courses.description" style={contentTextStyle("home.courses.description")}>{contentText("home.courses.description", "Reordenamos la propuesta para que sea más simple identificar por dónde empezar, qué curso te conviene y qué recorrido tiene más sentido para vos.")}</p>}
+        </div>
+        <div class="organic-course-grid mt-12">
+          {courses.map(([number, title, text]) => (
+            <article class="organic-course-card">
+              <span class="organic-card-number">{number}</span>
+              {contentVisible(`home.courses.${number}.title`) && <h3 data-editor-id={`home.courses.${number}.title`} style={contentTextStyle(`home.courses.${number}.title`)}>{contentText(`home.courses.${number}.title`, title)}</h3>}
+              {contentVisible(`home.courses.${number}.description`) && <p data-editor-id={`home.courses.${number}.description`} style={contentTextStyle(`home.courses.${number}.description`)}>{contentText(`home.courses.${number}.description`, text)}</p>}
+              {contentVisible(`home.courses.${number}.button`) && <a data-editor-id={`home.courses.${number}.button`} style={contentTextStyle(`home.courses.${number}.button`)} href={contentProperty(`home.courses.${number}.button`, "href", "#contacto")} class="organic-text-link">{contentProperty(`home.courses.${number}.button`, "label", "Consultar programa")} <span aria-hidden="true">↗</span></a>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="nosotros" data-editor-id="home.about.section" style={contentSectionStyle("home.about.section")} hidden={!contentVisible("home.about.section")} class="organic-section organic-section-paper">
+      <div class="container grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <div class="relative">
+          <div class="organic-image-frame organic-image-frame-story rotate-[-2deg]">
+            <img data-editor-id="home.about.image" style={contentImageStyle("home.about.image")} src={aboutImage} alt={aboutImageAlt} width="1200" height="800" sizes="(min-width: 1024px) 45vw, 100vw" loading={aboutImageLoading} decoding="async" />
+          </div>
+          <div class="organic-sticker organic-sticker-purple">Aprender compartiendo</div>
+        </div>
+        <div class="max-w-2xl">
+          {contentVisible("home.about.eyebrow") && <p data-editor-id="home.about.eyebrow" style={contentTextStyle("home.about.eyebrow")} class="organic-eyebrow">{contentText("home.about.eyebrow", "Nuestra propuesta")}</p>}
+          {contentVisible("home.about.title") && <h2 data-editor-id="home.about.title" style={contentTextStyle("home.about.title")}>{contentText("home.about.title", "Un método cercano para que el avance se note.")}</h2>}
+          {contentVisible("home.about.lead") && <p data-editor-id="home.about.lead" style={contentTextStyle("home.about.lead")} class="organic-lead">{contentText("home.about.lead", "En NewSwindon el inglés se trabaja con criterio académico y una mirada muy concreta sobre lo que cada estudiante necesita resolver.")}</p>}
+          <div class="mt-8 grid gap-4">
+            {[["01", "Seguimiento que ordena el avance", "Cada etapa tiene objetivos visibles, práctica sostenida y devoluciones útiles."], ["02", "Metodología comunicativa", "El idioma se trabaja para usarlo con contexto, no para repetir estructuras."], ["03", "Trayectos con metas concretas", "Exámenes, carreras o inglés laboral con el mismo criterio académico."]].map(([number, title, text]) => <div class="organic-pillar"><span>{number}</span><div>{contentVisible(`home.about.pillar.${number}.title`) && <h3 data-editor-id={`home.about.pillar.${number}.title`} style={contentTextStyle(`home.about.pillar.${number}.title`)}>{contentText(`home.about.pillar.${number}.title`, title)}</h3>}{contentVisible(`home.about.pillar.${number}.description`) && <p data-editor-id={`home.about.pillar.${number}.description`} style={contentTextStyle(`home.about.pillar.${number}.description`)}>{contentText(`home.about.pillar.${number}.description`, text)}</p>}</div></div>)}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="beneficios" data-editor-id="home.benefits.section" style={contentSectionStyle("home.benefits.section")} hidden={!contentVisible("home.benefits.section")} class="organic-section organic-section-navy text-white">
+      <div class="container">
+        <div class="organic-section-heading organic-section-heading-light max-w-3xl">
+          {contentVisible("home.benefits.eyebrow") && <p data-editor-id="home.benefits.eyebrow" style={contentTextStyle("home.benefits.eyebrow")} class="organic-eyebrow organic-eyebrow-dark">{contentText("home.benefits.eyebrow", "Elegir bien")}</p>}
+          {contentVisible("home.benefits.title") && <h2 data-editor-id="home.benefits.title" style={contentTextStyle("home.benefits.title")}>{contentText("home.benefits.title", "Condiciones claras para sostener la cursada.")}</h2>}
+          {contentVisible("home.benefits.description") && <p data-editor-id="home.benefits.description" style={contentTextStyle("home.benefits.description")}>{contentText("home.benefits.description", "La experiencia mejora cuando inscribirte, organizar horarios y seguir el ritmo es simple desde el inicio.")}</p>}
+        </div>
+        <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {benefits.map(([number, title, text], index) => (
+            <article class:list={["organic-benefit-card", index % 2 === 1 && "organic-benefit-card-cyan"]}>
+              <span>{number}</span>{contentVisible(`home.benefits.${number}.title`) && <h3 data-editor-id={`home.benefits.${number}.title`} style={contentTextStyle(`home.benefits.${number}.title`)}>{contentText(`home.benefits.${number}.title`, title)}</h3>}{contentVisible(`home.benefits.${number}.description`) && <p data-editor-id={`home.benefits.${number}.description`} style={contentTextStyle(`home.benefits.${number}.description`)}>{contentText(`home.benefits.${number}.description`, text)}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section data-editor-id="home.tools.section" style={contentSectionStyle("home.tools.section")} hidden={!contentVisible("home.tools.section")} class="organic-section organic-section-paper">
+      <div class="container">
+        <div class="organic-section-heading max-w-3xl">
+          {contentVisible("home.tools.eyebrow") && <p data-editor-id="home.tools.eyebrow" style={contentTextStyle("home.tools.eyebrow")} class="organic-eyebrow">{contentText("home.tools.eyebrow", "Una experiencia completa")}</p>}
+          {contentVisible("home.tools.title") && <h2 data-editor-id="home.tools.title" style={contentTextStyle("home.tools.title")}>{contentText("home.tools.title", "Herramientas que hacen más fácil seguir aprendiendo.")}</h2>}
+          {contentVisible("home.tools.description") && <p data-editor-id="home.tools.description" style={contentTextStyle("home.tools.description")}>{contentText("home.tools.description", "Combinamos experiencia docente, seguimiento real y recursos útiles para que el aprendizaje tenga continuidad dentro y fuera del aula.")}</p>}
+        </div>
+        <div class="mt-10 grid gap-5 md:grid-cols-2">
+          {[["01", "Viajes de estudio", "Experiencias que conectan el idioma con situaciones reales y memorables.", "organic-feature-card-orange"], ["02", "Aulas modernas", "Espacios preparados para trabajar con foco, ritmo y participación real.", "organic-feature-card-blue"], ["03", "Campus virtual", "Recursos digitales para seguir practicando entre clases sin perder continuidad.", "organic-feature-card-purple"], ["04", "Seguimiento real", "Devoluciones claras para saber cómo avanzar y qué reforzar en cada etapa.", "organic-feature-card-green"]].map(([number, title, text, cardClass]) => <article class:list={["organic-feature-card", cardClass]}><span>{number}</span>{contentVisible(`home.tools.${number}.title`) && <h3 data-editor-id={`home.tools.${number}.title`} style={contentTextStyle(`home.tools.${number}.title`)}>{contentText(`home.tools.${number}.title`, title)}</h3>}{contentVisible(`home.tools.${number}.description`) && <p data-editor-id={`home.tools.${number}.description`} style={contentTextStyle(`home.tools.${number}.description`)}>{contentText(`home.tools.${number}.description`, text)}</p>}</article>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="organic-testimonials-shell" data-editor-id="home.testimonials.section" hidden={!contentVisible("home.testimonials.section")} style={contentSectionStyle("home.testimonials.section")} >
+      <PublicTestimonialsIsland initialPath={Astro.url.pathname} client:visible />
+    </section>
+
+    <section data-editor-id="home.company.section" style={contentSectionStyle("home.company.section")} hidden={!contentVisible("home.company.section")} class="organic-section organic-section-cta" id="empresas">
+      <div class="container">
+        <div class="organic-cta-panel grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div>
+            {contentVisible("home.company.eyebrow") && <p data-editor-id="home.company.eyebrow" style={contentTextStyle("home.company.eyebrow")} class="organic-eyebrow organic-eyebrow-dark">{contentText("home.company.eyebrow", "Para organizaciones")}</p>}
+            {contentVisible("home.company.title") && <h2 data-editor-id="home.company.title" style={contentTextStyle("home.company.title")}>{contentText("home.company.title", "Inglés para equipos que necesitan resolver mejor.")}</h2>}
+            {contentVisible("home.company.description") && <p data-editor-id="home.company.description" style={contentTextStyle("home.company.description")}>{contentText("home.company.description", "Diseñamos programas corporativos con diagnóstico inicial, contenidos a medida y seguimiento claro para RR. HH. y coordinación.")}</p>}
+            {contentVisible("home.company.button") && <a data-editor-id="home.company.button" href={contentProperty("home.company.button", "href", "/empresas")} class:list={["organic-button", companyCtaClass, "mt-7"]}>{contentProperty("home.company.button", "label", "Ver programa corporativo")} <span aria-hidden="true">→</span></a>}
+          </div>
+          <div class="organic-image-frame organic-image-frame-small">
+            <img data-editor-id="home.company.image" style={contentImageStyle("home.company.image")} src={companyImage} alt={companyImageAlt} width="1200" height="800" sizes="(min-width: 1024px) 42vw, 100vw" loading={companyImageLoading} decoding="async" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-editor-id="home.gallery.section" style={contentSectionStyle("home.gallery.section")} hidden={!contentVisible("home.gallery.section")} class="organic-section organic-section-warm" aria-label="Galería">
+      <PublicGalleryIsland initialPath={Astro.url.pathname} client:visible />
+    </section>
+
+    <section id="contacto" data-editor-id="home.contact.section" style={contentSectionStyle("home.contact.section")} hidden={!contentVisible("home.contact.section")} class="organic-section organic-section-contact">
+      <div class="container grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start lg:gap-14">
+        <div>
+          {contentVisible("home.contact.eyebrow") && <p data-editor-id="home.contact.eyebrow" style={contentTextStyle("home.contact.eyebrow")} class="organic-eyebrow">{contentText("home.contact.eyebrow", "Empezá hoy")}</p>}
+          {contentVisible("home.contact.title") && <h2 data-editor-id="home.contact.title" style={contentTextStyle("home.contact.title")}>{contentText("home.contact.title", "Contanos qué necesitás y te orientamos.")}</h2>}
+          {contentVisible("home.contact.lead") && <p data-editor-id="home.contact.lead" style={contentTextStyle("home.contact.lead")} class="organic-lead">{contentText("home.contact.lead", "Completando el formulario podemos sugerirte el programa más adecuado según edad, nivel actual y objetivo.")}</p>}
+          <div class="mt-8 grid gap-3">
+            <a class="organic-contact-line" href={`tel:${phone.replace(/\s/g, "")}`}><span aria-hidden="true">☎</span><strong>{phone}</strong></a>
+            <a class="organic-contact-line" href={`mailto:${email}`}><span aria-hidden="true">@</span><strong>{email}</strong></a>
+            <div class="organic-contact-line"><span aria-hidden="true">⌖</span><strong>{address}</strong></div>
+            <div class="organic-contact-line"><span aria-hidden="true">◷</span><strong>{hours}</strong></div>
+          </div>
+        </div>
+        <div class="organic-contact-island">
+          <PublicContactIsland initialPath={Astro.url.pathname} address={address} latitude={validLatitude} longitude={validLongitude} client:visible />
+        </div>
+      </div>
+    </section>
+  </PublicShell>
+</PublicLayout>
