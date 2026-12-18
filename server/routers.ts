@@ -877,31 +877,101 @@ export const appRouter = router({
 
         const findFaqMatch = (userMessage: string): string | null => {
           const normalize = (value: string) =>
-            value.toLowerCase()
+            value
+              .toLowerCase()
               .normalize("NFD")
               .replace(/[\u0300-\u036f]/g, "")
               .replace(/[^a-z0-9\s]/g, " ")
               .replace(/\s+/g, " ")
               .trim();
           const stopWords = new Set([
-            "que", "como", "para", "por", "con", "del", "las", "los", "una",
-            "uno", "unos", "unas", "hay", "tienen", "tiene", "puedo", "quiero",
-            "necesito", "ustedes", "desde", "sobre", "me", "mi", "en", "de", "el",
-            "la", "y", "o", "es", "son", "se", "al", "un",
+            "que",
+            "como",
+            "para",
+            "por",
+            "con",
+            "del",
+            "las",
+            "los",
+            "una",
+            "uno",
+            "unos",
+            "unas",
+            "hay",
+            "tienen",
+            "tiene",
+            "puedo",
+            "quiero",
+            "necesito",
+            "ustedes",
+            "desde",
+            "sobre",
+            "me",
+            "mi",
+            "en",
+            "de",
+            "el",
+            "la",
+            "y",
+            "o",
+            "es",
+            "son",
+            "se",
+            "al",
+            "un",
           ]);
           const synonymGroups = [
-            ["virtual", "online", "remoto", "distancia", "zoom", "internet", "videollamada"],
+            [
+              "virtual",
+              "online",
+              "remoto",
+              "distancia",
+              "zoom",
+              "internet",
+              "videollamada",
+            ],
             ["presencial", "sede", "instituto", "ubicacion", "direccion", "mapa"],
-            ["ninos", "chicos", "infantil", "infancia", "peques", "nene", "nena", "hijo", "hija", "menores"],
-            ["adultos", "adulto", "adolescente", "adolescentes", "joven", "jovenes", "mayores", "grandes"],
+            [
+              "ninos",
+              "chicos",
+              "infantil",
+              "infancia",
+              "peques",
+              "nene",
+              "nena",
+              "hijo",
+              "hija",
+              "menores",
+            ],
+            [
+              "adultos",
+              "adulto",
+              "adolescente",
+              "adolescentes",
+              "joven",
+              "jovenes",
+              "mayores",
+              "grandes",
+            ],
             ["precio", "precios", "arancel", "aranceles", "cuota", "costo", "valor"],
             ["horario", "horarios", "turno", "turnos", "dias", "atencion"],
             ["inscripcion", "inscribirme", "anotarme", "matricula", "vacante"],
-            ["cambridge", "first", "fce", "proficiency", "examen", "certificacion"],
+            [
+              "cambridge",
+              "first",
+              "fce",
+              "proficiency",
+              "examen",
+              "certificacion",
+            ],
             ["conversacion", "speaking", "hablar", "fluidez", "charlar"],
           ];
           const words = (value: string) =>
-            normalize(value).split(" ").filter(word => word.length >= 2 && !stopWords.has(word));
+            normalize(value)
+              .split(" ")
+              .filter(
+                word => word.length >= 2 && !stopWords.has(word)
+              );
           const expand = (source: string[]) => {
             const result = new Set(source);
             for (const group of synonymGroups) {
@@ -920,20 +990,34 @@ export const appRouter = router({
             const questionWords = words(faq.question);
             const questionSet = expand(questionWords);
             const answerSet = new Set(words(faq.answer).slice(0, 80));
-            const keywordList = (faq.keywords || "").split(",").map(item => normalize(item)).filter(Boolean);
+            const keywordList = (faq.keywords || "")
+              .split(",")
+              .map(item => normalize(item))
+              .filter(Boolean);
             let score = 0;
 
             for (const keyword of keywordList) {
-              if (normalizedMessage.includes(keyword)) score += keyword.includes(" ") ? 5 : 2.5;
-              else if (words(keyword).some(word => messageSet.has(word))) score += 1.1;
+              if (normalizedMessage.includes(keyword)) {
+                score += keyword.includes(" ") ? 5 : 2.5;
+              } else if (words(keyword).some(word => messageSet.has(word))) {
+                score += 1.1;
+              }
             }
 
-            const questionOverlap = [...questionSet].filter(word => messageSet.has(word)).length;
-            const questionCoverage = questionSet.size ? questionOverlap / questionSet.size : 0;
-            const queryCoverage = messageSet.size ? questionOverlap / messageSet.size : 0;
+            const questionOverlap = [...questionSet].filter(word =>
+              messageSet.has(word)
+            ).length;
+            const questionCoverage = questionSet.size
+              ? questionOverlap / questionSet.size
+              : 0;
+            const queryCoverage = messageSet.size
+              ? questionOverlap / messageSet.size
+              : 0;
             score += questionCoverage * 4 + queryCoverage * 2;
 
-            const answerOverlap = [...answerSet].filter(word => messageSet.has(word)).length;
+            const answerOverlap = [...answerSet].filter(word =>
+              messageSet.has(word)
+            ).length;
             score += Math.min(answerOverlap, 5) * 0.25;
 
             if (score >= 2.6 && (!bestMatch || score > bestMatch.score)) {
@@ -978,22 +1062,38 @@ export const appRouter = router({
             db.getPublishedPageContent("empresas"),
           ]);
           const contentBlockText = contentBlocks
-            .filter(block => (block.value || block.defaultValue || "").trim())
-            .map(block => `[${block.page} / ${block.section}] ${block.label}: ${(block.value || block.defaultValue).slice(0, 900)}`);
+            .filter(block =>
+              (block.value || block.defaultValue || "").trim()
+            )
+            .map(
+              block =>
+                `[${block.page} / ${block.section}] ${block.label}: ${(
+                  block.value || block.defaultValue
+                ).slice(0, 900)}`
+            );
           const pageComponentText = [
-            ...homePage.map(component => ({ pageSlug: "Inicio", component })),
-            ...companyPage.map(component => ({ pageSlug: "Empresas", component })),
+            ...homePage.map(component => ({
+              pageSlug: "Inicio",
+              component,
+            })),
+            ...companyPage.map(component => ({
+              pageSlug: "Empresas",
+              component,
+            })),
           ]
             .map(({ pageSlug, component }) => {
               const properties = component.properties || {};
-              const value = typeof properties.text === "string"
-                ? properties.text
-                : typeof properties.label === "string"
-                  ? properties.label
-                  : typeof properties.imageAlt === "string"
-                    ? properties.imageAlt
-                    : "";
-              return value.trim() ? `[${pageSlug} / ${component.section}] ${component.label}: ${value.slice(0, 900)}` : "";
+              const value =
+                typeof properties.text === "string"
+                  ? properties.text
+                  : typeof properties.label === "string"
+                    ? properties.label
+                    : typeof properties.imageAlt === "string"
+                      ? properties.imageAlt
+                      : "";
+              return value.trim()
+                ? `[${pageSlug} / ${component.section}] ${component.label}: ${value.slice(0, 900)}`
+                : "";
             })
             .filter(Boolean);
           pageContentContext = [...contentBlockText, ...pageComponentText]
