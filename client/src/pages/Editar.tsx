@@ -286,7 +286,7 @@ export default function Editar() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 md:px-6">
+        <div className="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2 md:px-6">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0f3460] text-[#f6c85f]">
               <WandSparkles className="h-4 w-4" aria-hidden="true" />
@@ -299,7 +299,7 @@ export default function Editar() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
             <Button variant="outline" size="sm" asChild>
               <a href="/" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="mr-2 h-4 w-4" />
@@ -319,7 +319,7 @@ export default function Editar() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1600px] space-y-8 p-4 md:p-6">
+      <main className="mx-auto max-w-[1600px] space-y-8 overflow-x-hidden p-4 md:p-6">
         <SiteSettingsEditor />
         <ContentLibraryEditor />
         <VisualPageEditor />
