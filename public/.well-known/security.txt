@@ -1,0 +1,4 @@
+Contact: mailto:gabinicogomez@gmail.com
+Expires: 2027-12-18T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://newswindon.com/.well-known/security.txt

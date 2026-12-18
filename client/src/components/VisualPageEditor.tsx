@@ -1127,7 +1127,7 @@ export default function VisualPageEditor({
       </Card>
 
       <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(15rem,18rem)_minmax(38rem,1fr)_minmax(19rem,23rem)] xl:items-start">
-        <Card className="min-w-0 overflow-hidden xl:sticky xl:top-4 xl:self-start">
+        <Card className="order-2 min-w-0 overflow-hidden xl:order-1 xl:sticky xl:top-4 xl:self-start">
           <CardHeader className="border-b bg-slate-50 pb-4">
             <CardTitle className="flex items-center justify-between text-base">
               Componentes{" "}
@@ -1318,20 +1318,22 @@ export default function VisualPageEditor({
           </CardContent>
         </Card>
 
-        <LivePagePreview
-          pageSlug={pageSlug}
-          rows={visibleRows}
-          selectedId={selectedId}
-          selectedProperties={selectedProperties}
-          selectedVisible={draftVisible}
-          dirty={dirty}
-          onSelect={selectComponent}
-          onInlineTextChange={updateInlineText}
-        />
+        <div className="order-1 min-w-0 xl:order-2">
+          <LivePagePreview
+            pageSlug={pageSlug}
+            rows={visibleRows}
+            selectedId={selectedId}
+            selectedProperties={selectedProperties}
+            selectedVisible={draftVisible}
+            dirty={dirty}
+            onSelect={selectComponent}
+            onInlineTextChange={updateInlineText}
+          />
+        </div>
 
         <Card
           ref={propertiesPanelRef}
-          className="min-w-0 scroll-mt-4 overflow-hidden xl:sticky xl:top-4 xl:self-start"
+          className="order-3 min-w-0 scroll-mt-4 overflow-hidden xl:sticky xl:top-4 xl:self-start"
         >
           <CardHeader className="border-b bg-slate-50 pb-4">
             <div className="flex items-start justify-between gap-3">
