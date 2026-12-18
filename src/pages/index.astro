@@ -125,6 +125,23 @@ const benefits = [
             {contentVisible("home.hero.primaryCta") && <a data-editor-id="home.hero.primaryCta" href={primaryCtaHref} class:list={["organic-button", primaryCtaClass]}>{contentProperty("home.hero.primaryCta", "label", "Quiero asesoramiento")} <span aria-hidden="true">→</span></a>}
             {contentVisible("home.hero.secondaryCta") && <a data-editor-id="home.hero.secondaryCta" href={secondaryCtaHref} class:list={["organic-button", secondaryCtaClass]}>{contentProperty("home.hero.secondaryCta", "label", "Ver programas")}</a>}
           </div>
+          <div class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Modalidades de cursada">
+            <div class="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
+              <div class="flex items-center gap-2 text-sm font-black text-[#f6c85f]">
+                <span aria-hidden="true">📍</span>
+                <span>Modalidad presencial</span>
+              </div>
+              <p class="mt-2 text-sm leading-6 text-blue-50">Cursá en nuestro instituto, en <strong class="text-white">Carlos Tejedor 3062, Munro</strong>.</p>
+              <a class="mt-2 inline-flex text-sm font-bold text-white underline decoration-[#f6c85f] underline-offset-4 hover:text-[#f6c85f]" href="https://www.google.com/maps/search/?api=1&query=Carlos+Tejedor+3062%2C+Munro%2C+Buenos+Aires" target="_blank" rel="noopener noreferrer">Cómo llegar <span class="ml-1" aria-hidden="true">↗</span></a>
+            </div>
+            <div class="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
+              <div class="flex items-center gap-2 text-sm font-black text-[#f6c85f]">
+                <span aria-hidden="true">💻</span>
+                <span>Modalidad virtual</span>
+              </div>
+              <p class="mt-2 text-sm leading-6 text-blue-50">Estudiá inglés a distancia y conectate a tus clases desde donde estés.</p>
+            </div>
+          </div>
           <div class="mt-9 grid gap-3 text-sm text-blue-50 sm:grid-cols-3">
             {["01", "02", "03"].map(number => contentVisible(`home.hero.check.${number}`) && <span class="organic-check" data-editor-id={`home.hero.check.${number}`} style={contentTextStyle(`home.hero.check.${number}`)}><span aria-hidden="true">✓</span> {contentText(`home.hero.check.${number}`, number === "01" ? "Desde los 3 años" : number === "02" ? "Grupos pequeños" : "Objetivos visibles")}</span>)}
           </div>
