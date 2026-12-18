@@ -796,7 +796,7 @@ export const appRouter = router({
           },
           {
             question: "¿Dónde queda NewSwindon?",
-            answer: "NewSwindon está en Carapachay, Buenos Aires. Podés consultar la dirección exacta y coordinar una orientación desde el formulario de contacto.",
+            answer: "NewSwindon está en Carlos Tejedor 3062, Munro, Buenos Aires, Argentina. Podés abrir la ubicación en Google Maps desde el menú o la sección de contacto.",
             keywords: "donde, dirección, direccion, ubicación, ubicacion, carapachay",
           },
           {
@@ -954,7 +954,7 @@ export const appRouter = router({
         if (!ENV.geminiApiKey) {
           return {
             response:
-              "¡Hola! Para esa información específica, por favor escribinos al WhatsApp 15 3070-7350 o usá el formulario de contacto.",
+              "¡Hola! Para esa información específica, por favor escribinos al WhatsApp +54 9 11 3070-7350 o usá el formulario de contacto.",
           };
         }
 
