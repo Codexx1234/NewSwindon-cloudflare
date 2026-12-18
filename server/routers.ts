@@ -751,7 +751,17 @@ export const appRouter = router({
     ask: publicProcedure
       .input(z.object({ message: z.string().trim().min(1).max(500) }))
       .mutation(async ({ input }) => {
-        const faqs = await db.getActiveFaqs();
+        let faqs: Awaited<ReturnType<typeof db.getActiveFaqs>> = [];
+        try {
+          faqs = await db.getActiveFaqs();
+        } catch (error) {
+          // The built-in answers keep the public chatbot useful while a
+          // missing/unmigrated FAQ table or a transient DB error is repaired.
+          logger.warn(
+            { err: serializeError(error) },
+            "Chatbot FAQ lookup failed; using built-in knowledge"
+          );
+        }
         const builtInKnowledge = [
           {
             question: "¿Desde qué edad hay clases de inglés?",

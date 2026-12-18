@@ -452,4 +452,15 @@ describe("chatbot.ask", () => {
     expect(result).toHaveProperty("response");
     expect(typeof result.response).toBe("string");
   });
+
+  it("uses built-in knowledge when the FAQ table is temporarily unavailable", async () => {
+    vi.mocked(db.getActiveFaqs).mockRejectedValueOnce(new Error("FAQ table unavailable"));
+    const caller = appRouter.createCaller(createPublicContext());
+
+    const result = await caller.chatbot.ask({
+      message: "Busco inglés para empresa",
+    });
+
+    expect(result.response).toContain("programas de inglés para equipos");
+  });
 });
