@@ -958,8 +958,41 @@ export const appRouter = router({
           };
         }
 
+        let pageContentContext = "";
+        try {
+          const [contentBlocks, homePage, companyPage] = await Promise.all([
+            db.getAllContentBlocks(),
+            db.getPublishedPageContent("home"),
+            db.getPublishedPageContent("empresas"),
+          ]);
+          const contentBlockText = contentBlocks
+            .filter(block => (block.value || block.defaultValue || "").trim())
+            .map(block => `[${block.page} / ${block.section}] ${block.label}: ${(block.value || block.defaultValue).slice(0, 900)}`);
+          const pageComponentText = [...homePage, ...companyPage]
+            .map(component => {
+              const properties = component.properties || {};
+              const value = typeof properties.text === "string"
+                ? properties.text
+                : typeof properties.label === "string"
+                  ? properties.label
+                  : typeof properties.imageAlt === "string"
+                    ? properties.imageAlt
+                    : "";
+              return value.trim() ? `[${component.pageSlug} / ${component.section}] ${component.label}: ${value.slice(0, 900)}` : "";
+            })
+            .filter(Boolean);
+          pageContentContext = [...contentBlockText, ...pageComponentText]
+            .slice(0, 100)
+            .join("\n");
+        } catch (error) {
+          logger.warn(
+            { err: serializeError(error) },
+            "Chatbot page-content retrieval failed; using FAQ knowledge"
+          );
+        }
+
         const faqContext =
-            knowledge.length > 0
+          knowledge.length > 0
             ? knowledge
                 .slice(0, 50)
                 .map(
@@ -969,17 +1002,20 @@ export const appRouter = router({
                 .join("\n\n")
             : "No hay preguntas frecuentes cargadas actualmente.";
 
-        const systemPrompt = `Sos el asistente virtual de NewSwindon, un instituto de inglés con 35 años de trayectoria en Carapachay, Buenos Aires.
+        const systemPrompt = `Sos el asistente virtual de NewSwindon English Academy, un instituto de inglés ubicado en Carlos Tejedor 3062, Munro, Buenos Aires, Argentina.
 
 PREGUNTAS FRECUENTES:
 ${faqContext}
+
+INFORMACIÓN PUBLICADA EN LAS PÁGINAS:
+${pageContentContext || "Usá las preguntas frecuentes y los datos oficiales del instituto."}
 
 INSTRUCCIONES:
 - Respondé siempre en español de Argentina usando voseo.
 - Sé amable, profesional y muy conciso.
 - Priorizá la información de las preguntas frecuentes.
 - Si detectás interés real en inscribirse, precio, horarios, empresas, Cambridge o contacto, invitá a dejar nombre, email y teléfono en el chat.
-- Si no conocés la respuesta exacta, sugerí contactar por WhatsApp (15 3070-7350) o dejar una consulta desde el chat.
+- Si no encontrás la respuesta en la información del sitio, reconocé que no tenés ese dato y sugerí contactar por WhatsApp (+54 9 11 3070-7350) o dejar una consulta desde el chat.
 - No inventes precios, horarios, promociones ni políticas.
 - Máximo 2 oraciones cortas por respuesta.`;
 
@@ -1003,7 +1039,7 @@ INSTRUCCIONES:
 
         return {
           response:
-            "¡Hola! Por favor escribinos al WhatsApp 15 3070-7350 o usá el formulario de contacto.",
+            "¡Hola! Por favor escribinos al WhatsApp +54 9 11 3070-7350 o usá el formulario de contacto.",
         };
       }),
 
