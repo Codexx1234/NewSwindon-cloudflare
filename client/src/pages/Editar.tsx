@@ -155,9 +155,9 @@ function SiteSettingsEditor() {
         <div className="grid gap-4 md:grid-cols-2">
           {EDITOR_SETTINGS.map(field => (
             <div className="space-y-2" key={field.key}>
-              <Label htmlFor={\`setting-\${field.key}\`}>{field.label}</Label>
+              <Label htmlFor={`setting-${field.key}`}>{field.label}</Label>
               <Input
-                id={\`setting-\${field.key}\`}
+                id={`setting-${field.key}`}
                 type={"type" in field ? field.type : "text"}
                 step={field.key === "site_latitude" || field.key === "site_longitude" ? "any" : undefined}
                 value={values[field.key] ?? ""}
