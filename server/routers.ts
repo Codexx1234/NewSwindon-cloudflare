@@ -76,6 +76,16 @@ const contactListQuerySchema = z.object({
   sortDirection: z.enum(["asc", "desc"]).default("desc"),
 });
 
+const contactEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Ingresá un email válido")
+  .max(254)
+  .refine(value => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value), {
+    message: "Ingresá un email real, por ejemplo nombre@gmail.com",
+  });
+
 const contactSubmitSchema = z
   .object({
     fullName: z
@@ -83,7 +93,7 @@ const contactSubmitSchema = z
       .trim()
       .min(2, "El nombre debe tener al menos 2 caracteres")
       .max(100),
-    email: z.string().trim().toLowerCase().email("Email inválido").max(254),
+    email: contactEmailSchema,
     phone: z.string().trim().max(20).optional(),
     age: z.string().trim().max(50).optional(),
     currentLevel: z.string().trim().max(100).optional(),
@@ -742,6 +752,29 @@ export const appRouter = router({
       .input(z.object({ message: z.string().trim().min(1).max(500) }))
       .mutation(async ({ input }) => {
         const faqs = await db.getActiveFaqs();
+        const builtInKnowledge = [
+          {
+            question: "¿Desde qué edad hay clases de inglés?",
+            answer: "En NewSwindon hay propuestas de inglés para niños desde los 3 años, con actividades adaptadas a cada etapa.",
+            keywords: "edad mínima, edad minima, niños, ninos, 3 años, tres años, empezar",
+          },
+          {
+            question: "¿Dónde queda NewSwindon?",
+            answer: "NewSwindon está en Carapachay, Buenos Aires. Podés consultar la dirección exacta y coordinar una orientación desde el formulario de contacto.",
+            keywords: "donde, dirección, direccion, ubicación, ubicacion, carapachay",
+          },
+          {
+            question: "¿Preparan exámenes Cambridge?",
+            answer: "Sí. Trabajamos preparación para exámenes Cambridge, incluyendo práctica de comprensión, escritura, escucha y expresión oral.",
+            keywords: "cambridge, examen, fce, cpe, first, proficiency",
+          },
+          {
+            question: "¿Ofrecen inglés para empresas?",
+            answer: "Sí. Diseñamos programas de inglés para equipos, con diagnóstico inicial, contenidos a medida y seguimiento del proceso.",
+            keywords: "empresa, empresas, corporativo, equipos, rrhh, trabajo",
+          },
+        ];
+        const knowledge = [...faqs, ...builtInKnowledge];
 
         const findFaqMatch = (userMessage: string): string | null => {
           const normalizedMessage = userMessage
@@ -755,7 +788,7 @@ export const appRouter = router({
           const messageWordSet = new Set(messageWords);
           let bestMatch: { answer: string; score: number } | null = null;
 
-          for (const faq of faqs) {
+          for (const faq of knowledge) {
             let score = 0;
             const keywords = (faq.keywords || "")
               .split(",")
@@ -832,8 +865,8 @@ export const appRouter = router({
         }
 
         const faqContext =
-          faqs.length > 0
-            ? faqs
+            knowledge.length > 0
+            ? knowledge
                 .slice(0, 50)
                 .map(
                   faq =>

@@ -33,6 +33,9 @@ export function isAllowedMutationOrigin(
   req: HeaderAccessor,
   publicSiteUrl = ""
 ) {
+  const fetchSite = readHeader(req, "sec-fetch-site")?.toLowerCase();
+  if (fetchSite === "cross-site") return false;
+
   const origin = readHeader(req, "origin");
   // Requests without Origin include server-to-server integrations and CLI smoke tests.
   if (!origin) return true;

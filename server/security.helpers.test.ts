@@ -79,6 +79,17 @@ describe("mutation origin validation", () => {
     );
     expect(isAllowedMutationOrigin(request(undefined))).toBe(true);
   });
+
+  it("rejects cross-site Fetch Metadata even when Origin is absent", () => {
+    const crossSiteRequest = {
+      ...request(undefined),
+      get(name: string) {
+        if (name === "sec-fetch-site") return "cross-site";
+        return request(undefined).get(name);
+      },
+    };
+    expect(isAllowedMutationOrigin(crossSiteRequest)).toBe(false);
+  });
 });
 
 describe("JWT revocation", () => {

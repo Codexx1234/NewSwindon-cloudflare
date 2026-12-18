@@ -136,7 +136,7 @@ export function ProgramLanding({ data }: { data: ProgramLandingData }) {
         </div>
       </section>
 
-      <section className="landing-soft-dark course-section course-section-dark py-16 text-white md:py-24">
+      <section className="landing-soft-light course-section course-section-light py-16 text-[#102a5c] md:py-24">
         <div className="container grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
           <div>
             <span className="section-kicker !bg-[#f6c85f] !text-[#102a5c]">
@@ -151,7 +151,7 @@ export function ProgramLanding({ data }: { data: ProgramLandingData }) {
               <div key={item.title} className="rounded-[26px] border border-white/12 bg-white/10 p-5">
                 <ClipboardCheck className="h-6 w-6 text-[#f6c85f]" />
                 <h3 className="mt-4 text-xl font-bold">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-blue-50">{item.text}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{item.text}</p>
               </div>
             ))}
           </div>

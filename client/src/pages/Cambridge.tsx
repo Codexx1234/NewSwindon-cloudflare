@@ -85,7 +85,7 @@ export default function Cambridge() {
         }}
       />
 
-      <section className="organic-hero-surface relative overflow-hidden text-white">
+      <section className="organic-hero-surface course-hero relative overflow-hidden text-white">
         <div className="container relative z-10 grid gap-10 py-14 md:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
             <span className="section-kicker inline-flex rotate-[-2deg] border-white/20 !bg-white/10 !text-white backdrop-blur-md">
@@ -140,7 +140,7 @@ export default function Cambridge() {
         </div>
       </section>
 
-      <section className="landing-soft-light relative overflow-hidden py-16 md:py-24">
+      <section className="landing-soft-light course-section course-section-light relative overflow-hidden py-16 md:py-24">
         <div className="container mt-8">
           <div className="max-w-3xl">
             <span className="section-kicker !bg-[#102a5c] !text-white">
@@ -174,7 +174,7 @@ export default function Cambridge() {
         </div>
       </section>
 
-      <section className="landing-soft-dark py-16 text-white md:py-24">
+      <section className="landing-soft-light course-section course-section-light py-16 text-[#102a5c] md:py-24">
         <div className="container grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
             <span className="section-kicker !bg-[#f6c85f] !text-[#102a5c]">
@@ -189,14 +189,14 @@ export default function Cambridge() {
               <div key={title} className="rounded-[26px] border border-white/12 bg-white/10 p-5">
                 <Icon className="h-6 w-6 text-[#f6c85f]" />
                 <h3 className="mt-4 text-xl font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-blue-50">{text}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="consulta-cambridge" className="landing-soft-contact py-16 md:py-24">
+      <section id="consulta-cambridge" className="landing-soft-contact course-section course-section-contact py-16 md:py-24">
         <div className="container grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
           <div>
             <span className="section-kicker !bg-[#f6c85f] !text-[#102a5c]">
