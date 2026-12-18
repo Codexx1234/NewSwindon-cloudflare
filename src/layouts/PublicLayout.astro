@@ -1,0 +1,175 @@
+---
+import "../../client/src/index.css";
+import SchemaOrg from "../components/SchemaOrg.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  structuredData: Record<string, unknown> | Record<string, unknown>[];
+  preloadImage?: string;
+}
+
+const { title, description, canonicalPath, structuredData, preloadImage } = Astro.props;
+const editorPreview = Astro.url.searchParams.get("editor_preview") === "1";
+const canonical = new URL(canonicalPath, Astro.site ?? Astro.url.origin).toString();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="NewSwindon English Academy" />
+    <meta property="og:image" content={new URL("/og-newswindon.png", Astro.site ?? Astro.url.origin).toString()} />
+    <meta property="og:image:secure_url" content={new URL("/og-newswindon.png", Astro.site ?? Astro.url.origin).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NewSwindon English Academy: inglés que acompaña cada etapa" />
+    <meta property="og:image:type" content="image/png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL("/og-newswindon.png", Astro.site ?? Astro.url.origin).toString()} />
+    <meta name="theme-color" content="#102a5c" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=Kalam:wght@400;700&display=swap" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    <link rel="icon" href="/favicon.ico" />
+    <SchemaOrg schema={structuredData} />
+  </head>
+  <body data-editor-preview={editorPreview ? "true" : undefined}>
+    <slot />
+    {editorPreview && <>
+      <style is:inline>
+        [data-editor-preview="true"] [data-editor-id] { cursor: pointer; transition: outline-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+        [data-editor-preview="true"] [data-editor-id]:hover { outline: 2px dashed rgba(36,107,206,.68); outline-offset: 2px; }
+        [data-editor-preview="true"] [data-editor-id]:focus-visible { outline: 3px solid #f06f61; outline-offset: 3px; }
+        [data-editor-preview="true"] [data-editor-id].editor-preview-selected { outline: 3px solid #246bce; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(36,107,206,.16); }
+        @media (prefers-reduced-motion: reduce) {
+          [data-editor-preview="true"] [data-editor-id] { transition: none; }
+        }
+      </style>
+      <script is:inline>
+        (() => {
+          const allowedColor = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%+\-]+\)|hsla?\([\d\s.,%+\-]+\))$/i;
+          const allowedImage = /^(https?:\/\/|\/)(?!\/)/i;
+          const allowedHref = /^(#|\/)(?!\/)|^https?:\/\/|^mailto:|^tel:/i;
+          const limit = (value, max) => typeof value === "string" ? value.slice(0, max) : "";
+          const number = (value, min, max) => typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(value, min), max) : undefined;
+          const clearSelection = () => document.querySelectorAll(".editor-preview-selected").forEach(node => node.classList.remove("editor-preview-selected"));
+          const markSelected = (id, shouldScroll = false) => {
+            const node = document.querySelector('[data-editor-id="' + CSS.escape(id) + '"]');
+            if (!node) return;
+            clearSelection();
+            node.classList.add("editor-preview-selected");
+            if (shouldScroll) {
+              const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+              node.scrollIntoView({ block: "center", behavior });
+            }
+          };
+          const apply = row => {
+            if (!row || typeof row.componentId !== "string") return;
+            const node = document.querySelector('[data-editor-id="' + CSS.escape(row.componentId) + '"]');
+            if (!node) return;
+            const props = row.properties && typeof row.properties === "object" ? row.properties : {};
+            if (node instanceof HTMLElement && node.matches("h1,h2,h3,p,span,a,button") && node.dataset.editorInlineBound !== "true") {
+              node.contentEditable = "true";
+              node.dataset.editorInlineBound = "true";
+              node.addEventListener("input", () => {
+                window.parent.postMessage({ type: "newswindon-editor-inline-text", componentId: row.componentId, text: node.textContent || "" }, window.location.origin);
+              });
+            }
+            if (node.dataset.editorBaselineStyle === undefined) {
+              node.dataset.editorBaselineStyle = node.getAttribute("style") || "";
+            }
+            node.setAttribute("style", node.dataset.editorBaselineStyle);
+            node.toggleAttribute("hidden", row.isVisible === false);
+            if (node instanceof HTMLImageElement) {
+              if (node.dataset.editorBaselineSrc === undefined) node.dataset.editorBaselineSrc = node.getAttribute("src") || "";
+              if (node.dataset.editorBaselineAlt === undefined) node.dataset.editorBaselineAlt = node.getAttribute("alt") || "";
+              const src = limit(props.imageUrl, 2000);
+              const alt = limit(props.imageAlt, 240);
+              node.src = src && allowedImage.test(src) ? src : node.dataset.editorBaselineSrc;
+              node.alt = alt || node.dataset.editorBaselineAlt;
+              if (props.objectFit === "contain" || props.objectFit === "cover") node.style.objectFit = props.objectFit;
+              const width = number(props.width, 10, 100);
+              if (width !== undefined) node.style.width = width + "%";
+              const height = number(props.height, 0, 2_000);
+              node.style.height = height !== undefined && height > 0 ? height + "px" : "";
+              if (props.loading === "lazy" || props.loading === "eager") node.loading = props.loading;
+              return;
+            }
+            if (node instanceof HTMLAnchorElement && typeof props.label === "string") {
+              if (node.dataset.editorBaselineHref === undefined) node.dataset.editorBaselineHref = node.getAttribute("href") || "";
+              const variants = ["coral", "pink", "light", "outline"];
+              variants.forEach(variant => node.classList.remove("organic-button-" + variant));
+              if (variants.includes(props.variant)) node.classList.add("organic-button-" + props.variant);
+              const label = limit(props.label, 120);
+              const arrow = node.querySelector('span[aria-hidden="true"]');
+              node.textContent = label;
+              if (arrow) { arrow.textContent = " →"; node.appendChild(arrow); }
+              const href = limit(props.href, 2000);
+              node.setAttribute("href", href && allowedHref.test(href) ? href : node.dataset.editorBaselineHref);
+            } else if (typeof props.text === "string") {
+              node.textContent = limit(props.text, 4000);
+            }
+            if (allowedColor.test(props.color)) node.style.color = props.color;
+            if (allowedColor.test(props.backgroundColor)) node.style.backgroundColor = props.backgroundColor;
+            const fontSize = number(props.fontSize, 8, 96);
+            if (fontSize !== undefined) node.style.fontSize = fontSize + "px";
+            const lineHeight = number(props.lineHeight, 1, 2.4);
+            if (lineHeight !== undefined) node.style.lineHeight = String(lineHeight);
+            if (["left", "center", "right"].includes(props.align)) node.style.textAlign = props.align;
+            const fontWeights = { normal: "400", medium: "500", semibold: "600", bold: "700", black: "900" };
+            if (Object.hasOwn(fontWeights, props.fontWeight)) node.style.fontWeight = fontWeights[props.fontWeight];
+            const top = number(props.paddingTop, 0, 240);
+            const bottom = number(props.paddingBottom, 0, 240);
+            const radius = number(props.radius, 0, 96);
+            if (top !== undefined) node.style.paddingTop = top + "px";
+            if (bottom !== undefined) node.style.paddingBottom = bottom + "px";
+            if (radius !== undefined) node.style.borderRadius = radius + "px";
+          };
+          window.addEventListener("message", event => {
+            if (event.origin !== window.location.origin || event.source !== window.parent) return;
+            const data = event.data;
+            if (!data || typeof data !== "object") return;
+            if (data.type === "newswindon-editor-focus" && typeof data.componentId === "string") {
+              markSelected(data.componentId, true);
+              return;
+            }
+            if (data.type !== "newswindon-editor-preview" || !Array.isArray(data.rows)) return;
+            document.querySelectorAll("[data-editor-id]").forEach(node => node.removeAttribute("hidden"));
+            data.rows.slice(0, 200).forEach(apply);
+            if (typeof data.selectedId === "string") markSelected(data.selectedId);
+          });
+          document.addEventListener("click", event => {
+            const target = event.target instanceof Element ? event.target.closest("[data-editor-id]") : null;
+            const id = target && target.getAttribute("data-editor-id");
+            if (!id) return;
+            if (target instanceof HTMLElement && target.isContentEditable) {
+              window.parent.postMessage({ type: "newswindon-editor-select", componentId: id }, window.location.origin);
+              return;
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            window.parent.postMessage({ type: "newswindon-editor-select", componentId: id }, window.location.origin);
+          }, true);
+          window.parent.postMessage({ type: "newswindon-editor-ready" }, window.location.origin);
+        })();
+      </script>
+    </>}
+  </body>
+</html>

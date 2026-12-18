@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c3b43" />
+    <meta name="description" content="Presupuesto Local: tu dinero, en orden. Una app privada de presupuesto personal." />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230c3b43'/%3E%3Cpath d='M17 43V28h8v15h-8Zm11 0V19h8v24h-8Zm11 0V25h8v18h-8Z' fill='%23e9f1e8'/%3E%3Ccircle cx='49' cy='16' r='5' fill='%23f3b562'/%3E%3C/svg%3E" />
+    <title>Presupuesto Local</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup" aria-label="Presupuesto Local">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+          <span class="brand-name">Presupuesto <em>Local</em></span>
+        </div>
+        <button class="icon-button" id="privacy-button" aria-label="Privacidad de los datos" title="Privacidad">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8.5 7 10 4.1-1.5 7-5.6 7-10V6l-7-3Z"/><path d="m9.5 12 1.7 1.7 3.5-3.5"/></svg>
+        </button>
+      </header>
+
+      <main class="main-content">
+        <section class="view active" id="view-dashboard" aria-labelledby="dashboard-heading">
+          <div class="eyebrow">PANEL PERSONAL <span class="privacy-dot"></span> SOLO EN TU DISPOSITIVO</div>
+          <div class="headline-row">
+            <div>
+              <p class="kicker" id="dashboard-date">Tu resumen mensual</p>
+              <h1 id="dashboard-heading">Tu dinero, en orden.</h1>
+            </div>
+            <button class="month-picker" id="month-picker" aria-label="Cambiar mes">
+              <span id="month-label">Oct 2026</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+          </div>
+
+          <section class="balance-card" aria-label="Balance mensual">
+            <div class="balance-glow"></div>
+            <div class="balance-card-top">
+              <span class="label-on-dark">BALANCE DEL MES</span>
+              <span class="balance-status" id="balance-status"><span class="status-dot"></span> En control</span>
+            </div>
+            <div class="balance-amount" id="balance-amount">$ 0</div>
+            <div class="balance-caption" id="balance-caption">Disponible después de tus gastos</div>
+            <div class="balance-footer">
+              <div><span class="label-on-dark">INGRESOS</span><strong id="income-total">$ 0</strong></div>
+              <div><span class="label-on-dark">GASTOS</span><strong id="expense-total">$ 0</strong></div>
+              <div class="balance-arrow" aria-hidden="true">↗</div>
+            </div>
+          </section>
+
+          <section class="quick-insight" id="quick-insight" aria-live="polite">
+            <div class="insight-icon">✦</div>
+            <div>
+              <span class="section-label">LECTURA RÁPIDA</span>
+              <p id="hero-insight">Agrega tu primer movimiento para empezar a ver tu historia.</p>
+            </div>
+          </section>
+
+          <div class="section-heading-row">
+            <div><span class="section-label">DÓNDE SE VA</span><h2>Gastos por categoría</h2></div>
+            <button class="text-button" data-navigate="budgets">Ver presupuesto <span>→</span></button>
+          </div>
+          <section class="category-list" id="category-list" aria-label="Gastos por categoría"></section>
+
+          <div class="section-heading-row trend-heading">
+            <div><span class="section-label">RITMO</span><h2>Tendencia mensual</h2></div>
+            <div class="chart-legend"><span><i class="legend-dot expense"></i> Gastos</span><span><i class="legend-dot income"></i> Ingresos</span></div>
+          </div>
+          <section class="chart-card">
+            <canvas id="trend-chart" height="210" aria-label="Gráfico de tendencia de ingresos y gastos"></canvas>
+            <div class="chart-footnote"><span id="trend-summary">Últimos 6 meses</span><strong id="trend-change">—</strong></div>
+          </section>
+
+          <div class="section-heading-row recommendation-heading">
+            <div><span class="section-label">SIGUIENTE PASO</span><h2>Recomendaciones</h2></div>
+          </div>
+          <section class="recommendation-list" id="recommendations-list" aria-live="polite"></section>
+        </section>
+
+        <section class="view" id="view-movements" aria-labelledby="movements-heading">
+          <div class="eyebrow">HISTORIAL <span class="privacy-dot"></span></div>
+          <div class="headline-row">
+            <div><p class="kicker">Todo lo que anotaste</p><h1 id="movements-heading">Movimientos</h1></div>
+            <button class="primary-button compact" data-open-transaction><span>＋</span> Agregar</button>
+          </div>
+          <div class="filter-row">
+            <button class="filter-chip active" data-filter-type="all">Todos</button>
+            <button class="filter-chip" data-filter-type="expense">Gastos</button>
+            <button class="filter-chip" data-filter-type="income">Ingresos</button>
+            <select class="select-control" id="category-filter" aria-label="Filtrar por categoría"><option value="all">Categorías</option></select>
+          </div>
+          <section class="movement-list" id="movement-list" aria-label="Lista de movimientos"></section>
+          <div class="empty-state" id="movement-empty" hidden>
+            <div class="empty-icon">⌁</div><h3>No hay movimientos todavía</h3><p>Agrega un ingreso o gasto para empezar a ordenar tu mes.</p><button class="secondary-button" data-open-transaction>Agregar movimiento</button>
+          </div>
+        </section>
+
+        <section class="view" id="view-budgets" aria-labelledby="budgets-heading">
+          <div class="eyebrow">PLAN MENSUAL <span class="privacy-dot"></span></div>
+          <div class="headline-row">
+            <div><p class="kicker">Un límite que te cuida</p><h1 id="budgets-heading">Presupuestos</h1></div>
+            <button class="month-picker" id="budget-month-picker" aria-label="Cambiar mes"><span id="budget-month-label">Oct 2026</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+          </div>
+          <section class="budget-summary-card">
+            <div><span class="section-label">PRESUPUESTO TOTAL</span><strong id="budget-total">$ 0</strong></div>
+            <div class="budget-summary-divider"></div>
+            <div><span class="section-label">RESTANTE</span><strong id="budget-remaining">$ 0</strong></div>
+            <div class="summary-progress"><span id="budget-summary-progress"></span></div>
+          </section>
+          <div class="section-heading-row budget-title-row"><div><span class="section-label">LÍMITES POR ÁREA</span><h2>Cómo querés gastar</h2></div><button class="text-button" id="edit-budgets">Editar <span>↗</span></button></div>
+          <section class="budget-list" id="budget-list" aria-label="Presupuestos por categoría"></section>
+        </section>
+
+        <section class="view" id="view-settings" aria-labelledby="settings-heading">
+          <div class="eyebrow">CONTROL Y PRIVACIDAD</div>
+          <div class="headline-row"><div><p class="kicker">Todo queda bajo tu control</p><h1 id="settings-heading">Ajustes</h1></div></div>
+          <section class="settings-card privacy-card"><div class="setting-icon teal">⌾</div><div class="setting-copy"><h3>Privado por diseño</h3><p>Los datos se guardan en este navegador. No usamos cookies de seguimiento ni enviamos tus movimientos a un servidor.</p></div><span class="secure-pill">LOCAL</span></section>
+          <section class="settings-group"><span class="section-label">DATOS</span>
+            <button class="setting-row" id="export-csv"><span class="row-icon">↓</span><span><strong>Exportar CSV</strong><small>Descarga todos tus movimientos</small></span><span class="row-arrow">›</span></button>
+            <button class="setting-row" id="import-csv"><span class="row-icon">↑</span><span><strong>Importar CSV</strong><small>Admite archivos exportados desde Ripio</small></span><span class="row-arrow">›</span></button>
+            <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+          </section>
+          <section class="settings-group"><span class="section-label">CONEXIONES</span>
+            <div class="ripio-row"><div class="ripio-logo">R</div><div><strong>Ripio</strong><small id="ripio-status">Importación CSV disponible · API pendiente</small></div><button class="outline-button" id="ripio-connect">Preparar</button></div>
+          </section>
+          <section class="settings-group"><span class="section-label">PREFERENCIAS</span>
+            <label class="setting-row toggle-row"><span class="row-icon">✦</span><span><strong>Recomendaciones inteligentes</strong><small>Consejos calculados localmente, sin enviar datos</small></span><input type="checkbox" id="recommendations-toggle" checked /><span class="toggle-ui"></span></label>
+          </section>
+          <button class="danger-button" id="reset-data">Restablecer datos de demo</button>
+          <p class="app-version">Presupuesto Local · Versión preliminar 0.1<br />Preparada para conectar con Manus Cloud cuando esté disponible.</p>
+        </section>
+      </main>
+
+      <button class="floating-add" data-open-transaction aria-label="Agregar movimiento">＋</button>
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-nav="dashboard"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6v-9h-6v9ZM4 20h6v-3H4v3Zm10-12h6V4h-6v4Z"/></svg></span><span>Resumen</span></button>
+        <button class="nav-item" data-nav="movements"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h8"/><circle cx="18" cy="18" r="2"/></svg></span><span>Movimientos</span></button>
+        <button class="nav-item" data-nav="budgets"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><span>Presupuesto</span></button>
+        <button class="nav-item" data-nav="settings"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8 3.5-2-.7c-.1-.4-.2-.8-.5-1.2l.9-1.9-1.5-1.5-1.9.9c-.4-.2-.8-.4-1.2-.5L13 5h-2l-.7 2c-.4.1-.8.2-1.2.5l-1.9-.9-1.5 1.5.9 1.9c-.2.4-.4.8-.5 1.2l-2 .7v2l2 .7c.1.4.2.8.5 1.2l-.9 1.9 1.5 1.5 1.9-.9c.4.2.8.4 1.2.5l.7 2h2l.7-2c.4-.1.8-.2 1.2-.5l1.9.9 1.5-1.5-.9-1.9c.2-.4.4-.8.5-1.2l2-.7v-2Z"/></svg></span><span>Ajustes</span></button>
+      </nav>
+    </div>
+
+    <div class="modal-backdrop" id="transaction-modal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="transaction-title">
+        <div class="modal-header"><div><span class="section-label">NUEVO REGISTRO</span><h2 id="transaction-title">Agregar movimiento</h2></div><button class="close-button" data-close-modal aria-label="Cerrar">×</button></div>
+        <form id="transaction-form">
+          <div class="segmented-control"><label><input type="radio" name="transaction-type" value="expense" checked /><span>Gasto</span></label><label><input type="radio" name="transaction-type" value="income" /><span>Ingreso</span></label></div>
+          <label class="field-label">Monto<input class="field-input amount-input" id="transaction-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0,00" required /></label>
+          <div class="form-grid"><label class="field-label">Categoría<select class="field-input" id="transaction-category" required></select></label><label class="field-label">Fecha<input class="field-input" id="transaction-date" type="date" required /></label></div>
+          <label class="field-label">Nota <span class="optional">opcional</span><input class="field-input" id="transaction-note" maxlength="80" placeholder="Ej. cena del viernes" /></label>
+          <button class="primary-button full-button" type="submit">Guardar movimiento <span>↗</span></button>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="budget-modal" hidden>
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+        <div class="modal-header"><div><span class="section-label">LÍMITES MENSUALES</span><h2 id="budget-modal-title">Editar presupuestos</h2></div><button class="close-button" data-close-modal aria-label="Cerrar">×</button></div>
+        <form id="budget-form"><div id="budget-form-fields"></div><button class="primary-button full-button" type="submit">Guardar límites <span>↗</span></button></form>
+      </section>
+    </div>
+
+    <div class="modal-backdrop" id="privacy-modal" hidden>
+      <section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+        <div class="modal-header"><div><span class="section-label">PRIVACIDAD</span><h2 id="privacy-modal-title">Tus datos son tuyos</h2></div><button class="close-button" data-close-modal aria-label="Cerrar">×</button></div>
+        <div class="privacy-detail"><div class="large-privacy-icon">⌾</div><p>Presupuesto Local funciona sin servidor: tus movimientos y presupuestos viven en <strong>localStorage</strong>, dentro de este navegador.</p><ul><li>No se guardan claves de Ripio.</li><li>La importación CSV se procesa en tu dispositivo.</li><li>Las recomendaciones se calculan localmente.</li></ul></div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Presupuesto Local",
+  "short_name": "Presupuesto",
+  "description": "Tu presupuesto personal, privado y local.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#0c3b43",
+  "lang": "es",
+  "icons": []
+}

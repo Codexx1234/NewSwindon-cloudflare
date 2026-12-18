@@ -1,0 +1,28 @@
+config:
+  target: "http://127.0.0.1:3000"
+  phases:
+    - duration: 10
+      arrivalRate: 1
+      name: warmup
+    - duration: 20
+      arrivalRate: 2
+      rampTo: 5
+      name: steady-local-load
+  plugins:
+    apdex:
+      threshold: 500
+  processor: "./public-load.js"
+
+scenarios:
+  - name: public-readiness-and-landings
+    flow:
+      - get:
+          url: "/health"
+          capture:
+            - json: "$"
+              as: health
+      - function: "assertHealthy"
+      - get:
+          url: "/"
+      - get:
+          url: "/empresas"

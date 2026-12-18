@@ -1,0 +1,51 @@
+.reveal-on-load,
+.reveal-on-scroll {
+  animation: organic-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-from-right { animation-name: organic-fade-right; }
+
+@keyframes organic-fade-up {
+  from { opacity: 0; transform: translateY(1.2rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes organic-fade-right {
+  from { opacity: 0; transform: translateX(1.4rem) rotate(2deg); }
+  to { opacity: 1; transform: translateX(0) rotate(2deg); }
+}
+
+@keyframes organic-float {
+  0%, 100% { transform: translateY(0) rotate(2deg); }
+  50% { transform: translateY(-0.45rem) rotate(2deg); }
+}
+
+.organic-floating-note { animation: organic-float 5s ease-in-out infinite; }
+
+.organic-course-card,
+.organic-outcome-card,
+.organic-benefit-card,
+.organic-feature-card,
+.organic-company-stat {
+  animation: organic-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.organic-course-card:nth-child(2),
+.organic-outcome-card:nth-child(2),
+.organic-feature-card:nth-child(2) { animation-delay: 80ms; }
+.organic-course-card:nth-child(3),
+.organic-outcome-card:nth-child(3),
+.organic-feature-card:nth-child(3) { animation-delay: 140ms; }
+.organic-course-card:nth-child(4),
+.organic-outcome-card:nth-child(4),
+.organic-feature-card:nth-child(4) { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

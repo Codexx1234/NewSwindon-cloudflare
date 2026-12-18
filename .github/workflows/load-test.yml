@@ -1,0 +1,39 @@
+name: Manual load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "URL base de un entorno autorizado (localhost por defecto)"
+        required: false
+        default: "http://127.0.0.1:3000"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  artillery:
+    name: Artillery public smoke load
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LOAD_TARGET: ${{ inputs.target }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.19.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Artillery against the explicitly selected target
+        run: pnpm exec artillery run --target "$LOAD_TARGET" tests/load/public.yml
