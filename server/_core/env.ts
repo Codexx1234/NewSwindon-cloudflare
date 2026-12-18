@@ -82,6 +82,8 @@ const envSchema = z.object({
     .optional()
     .default(60 * 60 * 24),
   GEMINI_API_KEY: optionalString,
+  CLOUDINARY_CLOUD_NAME: optionalString,
+  CLOUDINARY_UPLOAD_PRESET: optionalString,
   GEMINI_MODEL: z.preprocess(
     blankToUndefined,
     z
@@ -178,6 +180,8 @@ export const ENV = {
   editorAccessCode: _env.data.EDITOR_ACCESS_CODE ?? "",
   sessionTtlSeconds: _env.data.SESSION_TTL_SECONDS,
   geminiApiKey: _env.data.GEMINI_API_KEY ?? "",
+  cloudinaryCloudName: _env.data.CLOUDINARY_CLOUD_NAME ?? "",
+  cloudinaryUploadPreset: _env.data.CLOUDINARY_UPLOAD_PRESET ?? "",
   geminiModel: _env.data.GEMINI_MODEL,
   sentryDsn: _env.data.SENTRY_DSN ?? "",
   sentryTracesSampleRate: _env.data.SENTRY_TRACES_SAMPLE_RATE ?? 0.1,
