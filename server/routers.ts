@@ -751,12 +751,42 @@ export const appRouter = router({
     ask: publicProcedure
       .input(z.object({ message: z.string().trim().min(1).max(500) }))
       .mutation(async ({ input }) => {
-        const faqs = await db.getActiveFaqs();
+        let faqs: Awaited<ReturnType<typeof db.getActiveFaqs>> = [];
+        try {
+          faqs = await db.getActiveFaqs();
+        } catch (error) {
+          // The built-in answers keep the public chatbot useful while a
+          // missing/unmigrated FAQ table or a transient DB error is repaired.
+          logger.warn(
+            { err: serializeError(error) },
+            "Chatbot FAQ lookup failed; using built-in knowledge"
+          );
+        }
         const builtInKnowledge = [
+          {
+            question: "¿Qué cursos de inglés ofrecen?",
+            answer: "NewSwindon ofrece inglés para niños desde los 3 años, cursos para adolescentes y adultos, talleres de conversación, preparación Cambridge, formación para profesorados y traductorado e inglés para empresas.",
+            keywords: "cursos, propuestas, opciones, ofrecen, estudiar, aprender",
+          },
           {
             question: "¿Desde qué edad hay clases de inglés?",
             answer: "En NewSwindon hay propuestas de inglés para niños desde los 3 años, con actividades adaptadas a cada etapa.",
             keywords: "edad mínima, edad minima, niños, ninos, 3 años, tres años, empezar",
+          },
+          {
+            question: "¿Cómo son las clases para niños?",
+            answer: "La propuesta para niños adapta las actividades a cada etapa, con juegos, canciones, hábitos de aula, grupos reducidos y acompañamiento cercano.",
+            keywords: "niños, ninos, chicos, juegos, canciones, grupos reducidos, infancia",
+          },
+          {
+            question: "¿Qué ofrecen para adolescentes y adultos?",
+            answer: "Hay cursos de inglés general para adolescentes y adultos, con práctica de speaking y listening, lectura, escritura y seguimiento por nivel y etapa.",
+            keywords: "adolescentes, adultos, jovenes, jóvenes, speaking, listening, lectura, escritura, nivel",
+          },
+          {
+            question: "¿Qué es el taller de conversación?",
+            answer: "Es una práctica guiada para ampliar vocabulario, ordenar ideas y hablar con más naturalidad en situaciones cotidianas, con corrección útil y grupos pequeños.",
+            keywords: "conversación, conversacion, hablar, fluidez, vocabulario, conversación real",
           },
           {
             question: "¿Dónde queda NewSwindon?",
@@ -769,12 +799,60 @@ export const appRouter = router({
             keywords: "cambridge, examen, fce, cpe, first, proficiency",
           },
           {
+            question: "¿Qué se trabaja en Cambridge?",
+            answer: "La preparación Cambridge trabaja speaking, listening, writing y reading & use of English, con práctica específica, simulacros y devoluciones.",
+            keywords: "cambridge, speaking, listening, writing, reading, use of english, simulacros",
+          },
+          {
+            question: "¿Qué es la formación para profesorados y traductorado?",
+            answer: "Es una formación académica para fortalecer comprensión, escritura y expresión oral, con base gramatical, lectura intensiva y práctica antes del ingreso.",
+            keywords: "profesorado, profesorados, traductorado, formación académica, ingreso, gramática",
+          },
+          {
             question: "¿Ofrecen inglés para empresas?",
             answer: "Sí. Diseñamos programas de inglés para equipos, con diagnóstico inicial, contenidos a medida y seguimiento del proceso.",
             keywords: "empresa, empresas, corporativo, equipos, rrhh, trabajo",
           },
         ];
-        const knowledge = [...faqs, ...builtInKnowledge];
+        let pageSettings: Record<string, string> = {};
+        try {
+          const settingKeys = [
+            "site_phone",
+            "site_email",
+            "site_address",
+            "site_hours",
+          ] as const;
+          const values = await Promise.all(
+            settingKeys.map(async key => [key, await db.getSetting(key)] as const)
+          );
+          pageSettings = Object.fromEntries(
+            values.filter(([, value]): value is string => Boolean(value?.trim()))
+          );
+        } catch (error) {
+          logger.warn(
+            { err: serializeError(error) },
+            "Chatbot page settings lookup failed; using defaults"
+          );
+        }
+
+        const dynamicPageKnowledge = [
+          {
+            question: "¿Cuál es el teléfono y cómo contacto?",
+            answer: `Podés escribir por WhatsApp al ${pageSettings.site_phone || "15 3070-7350"}, enviar un email a ${pageSettings.site_email || "swindoncollege2@gmail.com"} o dejar tus datos en el formulario de contacto.`,
+            keywords: "teléfono, telefono, contacto, whatsapp, email, correo, hablar",
+          },
+          {
+            question: "¿Cuál es el horario de atención?",
+            answer: `El horario de atención publicado es ${pageSettings.site_hours || "de lunes a viernes de 9:00 a 21:00"}. Si necesitás confirmar una vacante o turno, dejá tus datos en el formulario.`,
+            keywords: "horario, horarios, atención, atencion, abierto, dias, días",
+          },
+          {
+            question: "¿Cuál es la dirección exacta?",
+            answer: `La dirección publicada es ${pageSettings.site_address || "Carapachay, Buenos Aires, Argentina"}. También podés abrir el mapa desde la sección de contacto.`,
+            keywords: "dirección, direccion, ubicación, ubicacion, donde, dónde, mapa",
+          },
+        ];
+        const knowledge = [...faqs, ...builtInKnowledge, ...dynamicPageKnowledge];
 
         const findFaqMatch = (userMessage: string): string | null => {
           const normalizedMessage = userMessage
