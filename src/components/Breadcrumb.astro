@@ -1,0 +1,95 @@
+---
+export interface BreadcrumbItem {
+  name: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const site = Astro.site ?? Astro.url.origin;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.name,
+    ...(item.href ? { item: new URL(item.href, site).toString() } : {}),
+  })),
+};
+const json = JSON.stringify(schema).replace(/</g, "\\u003c");
+---
+
+<nav class="organic-breadcrumb" aria-label="Migas de pan">
+  <ol>
+    {items.map((item, index) => (
+      <li>
+        {item.href && index < items.length - 1 ? (
+          <a href={item.href}>{item.name}</a>
+        ) : (
+          <span aria-current={index === items.length - 1 ? "page" : undefined}>{item.name}</span>
+        )}
+        {index < items.length - 1 && <span class="organic-breadcrumb-separator" aria-hidden="true">/</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={json} />
+
+<style>
+  .organic-breadcrumb {
+    position: relative;
+    z-index: 2;
+    padding: 1.25rem 0 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.8125rem;
+  }
+
+  .organic-breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .organic-breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .organic-breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 160ms ease, opacity 160ms ease;
+  }
+
+  .organic-breadcrumb a:hover,
+  .organic-breadcrumb a:focus-visible {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .organic-breadcrumb span[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .organic-breadcrumb-separator {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .organic-breadcrumb a {
+      transition: none;
+    }
+  }
+</style>

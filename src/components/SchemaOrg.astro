@@ -1,0 +1,13 @@
+---
+export interface Props {
+  schema: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { schema } = Astro.props;
+const payload = Array.isArray(schema)
+  ? { "@context": "https://schema.org", "@graph": schema }
+  : schema;
+const json = JSON.stringify(payload).replace(/</g, "\\u003c");
+---
+
+<script type="application/ld+json" set:html={json} />
