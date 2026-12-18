@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Loader2, Lock, LogOut, Save, Trash2, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
-import VisualPageEditor from "@/components/VisualPageEditor";
+import LiveSiteEditor from "@/components/LiveSiteEditor";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -782,7 +782,7 @@ export default function Editar() {
         <SiteSettingsEditor />
         <ContactInbox />
         <ContentLibraryEditor />
-        <VisualPageEditor />
+        <LiveSiteEditor />
       </main>
     </div>
   );
