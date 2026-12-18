@@ -968,8 +968,11 @@ export const appRouter = router({
           const contentBlockText = contentBlocks
             .filter(block => (block.value || block.defaultValue || "").trim())
             .map(block => `[${block.page} / ${block.section}] ${block.label}: ${(block.value || block.defaultValue).slice(0, 900)}`);
-          const pageComponentText = [...homePage, ...companyPage]
-            .map(component => {
+          const pageComponentText = [
+            ...homePage.map(component => ({ pageSlug: "Inicio", component })),
+            ...companyPage.map(component => ({ pageSlug: "Empresas", component })),
+          ]
+            .map(({ pageSlug, component }) => {
               const properties = component.properties || {};
               const value = typeof properties.text === "string"
                 ? properties.text
@@ -978,7 +981,7 @@ export const appRouter = router({
                   : typeof properties.imageAlt === "string"
                     ? properties.imageAlt
                     : "";
-              return value.trim() ? `[${component.pageSlug} / ${component.section}] ${component.label}: ${value.slice(0, 900)}` : "";
+              return value.trim() ? `[${pageSlug} / ${component.section}] ${component.label}: ${value.slice(0, 900)}` : "";
             })
             .filter(Boolean);
           pageContentContext = [...contentBlockText, ...pageComponentText]
