@@ -652,7 +652,6 @@ function ContactSection() {
   const { ref, isVisible } = useScrollAnimation<HTMLDivElement>();
   const { data: phone } = trpc.settings.get.useQuery({ key: "site_phone" });
   const { data: email } = trpc.settings.get.useQuery({ key: "site_email" });
-  const { data: address } = trpc.settings.get.useQuery({ key: "site_address" });
   const { data: hours } = trpc.settings.get.useQuery({ key: "site_hours" });
   const { data: latitude } = trpc.settings.get.useQuery({
     key: "site_latitude",
@@ -662,7 +661,7 @@ function ContactSection() {
   });
   const displayPhone = phone || "15 3070-7350";
   const displayEmail = email || "swindoncollege2@gmail.com";
-  const displayAddress = address || "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
+  const displayAddress = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a viernes de 9:00 a 21:00";
   const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
   const mapLatitude = latitude ? Number(latitude) : undefined;
