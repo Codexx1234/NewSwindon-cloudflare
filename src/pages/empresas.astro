@@ -30,7 +30,7 @@ const contentProperty = <T,>(componentId: string, key: string, fallback: T) =>
   getProperty(companyContent.get(componentId), key, fallback);
 const phone = settings.site_phone || "15 3070-7350";
 const email = settings.site_email || "swindoncollege2@gmail.com";
-const address = settings.site_address || "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
+const address = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
 const hours = settings.site_hours || "Lunes a viernes de 9:00 a 21:00";
 const latitude = Number(settings.site_latitude);
 const longitude = Number(settings.site_longitude);
@@ -67,7 +67,14 @@ const structuredData = [
     description,
     email,
     telephone: phone,
-    areaServed: "Buenos Aires, Argentina",
+    areaServed: "Munro, Buenos Aires, Argentina",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Carlos Tejedor 3062",
+      addressLocality: "Munro",
+      addressRegion: "Buenos Aires",
+      addressCountry: "AR",
+    },
     provider: { "@id": "https://newswindon.com/#organization" },
     parentOrganization: { "@id": "https://newswindon.com/#organization" },
   },
