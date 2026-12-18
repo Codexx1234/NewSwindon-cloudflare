@@ -20,6 +20,12 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
+        // Keep every deployment on a unique asset namespace. This avoids a
+        // stale Cloudflare build cache pairing a new index.html with an old
+        // React entry bundle.
+        entryFileNames: "assets/[name]-[hash]-v4.js",
+        chunkFileNames: "assets/[name]-[hash]-v4.js",
+        assetFileNames: "assets/[name]-[hash]-v4[extname]",
         manualChunks: {
           motion: ["framer-motion"],
           charts: ["recharts"],
