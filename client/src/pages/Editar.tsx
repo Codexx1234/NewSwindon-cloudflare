@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Loader2, Lock, LogOut, Save, Trash2, WandSparkles } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import VisualPageEditor from "@/components/VisualPageEditor";
 import { Button } from "@/components/ui/button";
@@ -13,42 +14,95 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { trpc } from "@/lib/trpc";
 import { ImageUpload } from "@/components/ImageUpload";
 
 const EDITOR_SETTINGS = [
   { key: "site_phone", label: "Teléfono", placeholder: "15 3070-7350" },
   { key: "site_email", label: "Email visible", placeholder: "contacto@ejemplo.com", type: "email" },
-  { key: "site_address", label: "Dirección", placeholder: "Dirección de la academia" },
   { key: "site_hours", label: "Horarios de atención", placeholder: "Lunes a viernes: 9:00 a 21:00" },
-  { key: "site_latitude", label: "Latitud del mapa", placeholder: "-34.5247" },
-  { key: "site_longitude", label: "Longitud del mapa", placeholder: "-58.5256" },
-  { key: "feature_chatbot", label: "Chatbot activo", placeholder: "true o false" },
+  { key: "site_latitude", label: "Latitud del mapa", placeholder: "-34.5247", type: "number" },
+  { key: "site_longitude", label: "Longitud del mapa", placeholder: "-58.5256", type: "number" },
 ] as const;
+
+type FaqDraft = {
+  question: string;
+  answer: string;
+  keywords: string;
+  category: string;
+  displayOrder: string;
+};
+type TestimonialDraft = {
+  authorName: string;
+  authorRole: string;
+  content: string;
+  rating: string;
+  displayOrder: string;
+};
+type GalleryDraft = {
+  url: string;
+  caption: string;
+  displayOrder: string;
+};
+
+const emptyFaq: FaqDraft = {
+  question: "",
+  answer: "",
+  keywords: "",
+  category: "",
+  displayOrder: "0",
+};
+const emptyTestimonial: TestimonialDraft = {
+  authorName: "",
+  authorRole: "",
+  content: "",
+  rating: "5",
+  displayOrder: "0",
+};
+const emptyGallery: GalleryDraft = {
+  url: "",
+  caption: "",
+  displayOrder: "0",
+};
+
+function nextDisplayOrder(items: Array<{ displayOrder: number | null }>) {
+  return items.reduce(
+    (max, item) => Math.max(max, item.displayOrder ?? 0),
+    -10
+  ) + 10;
+}
+
+function refreshTestimonialsPreview() {
+  if (typeof window === "undefined") return;
+  document
+    .querySelectorAll<HTMLIFrameElement>('iframe[src*="editor_preview=1"]')
+    .forEach(frame => {
+      frame.contentWindow?.postMessage(
+        { type: "newswindon-editor-refresh-testimonials" },
+        window.location.origin
+      );
+    });
+}
 
 function SiteSettingsEditor() {
   const settingsQuery = trpc.settings.getAllAdmin.useQuery(undefined, {
     staleTime: 30_000,
   });
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
   const saveMutation = trpc.settings.setBulk.useMutation({
     onSuccess: async () => {
       setSaved(true);
       await settingsQuery.refetch();
       window.setTimeout(() => setSaved(false), 2500);
     },
+    onError: error => toast.error(error.message || "No se pudo guardar la configuración."),
   });
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (settingsQuery.data) {
-      setValues(current => ({ ...settingsQuery.data, ...current }));
-    }
+    if (settingsQuery.data) setValues(settingsQuery.data);
   }, [settingsQuery.data]);
-
-  if (settingsQuery.isLoading) {
-    return <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Cargando configuración…</div>;
-  }
 
   const save = () => {
     saveMutation.mutate(
@@ -56,36 +110,87 @@ function SiteSettingsEditor() {
     );
   };
 
+  if (settingsQuery.isLoading) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-slate-500">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        Cargando configuración…
+      </div>
+    );
+  }
+
+  if (settingsQuery.isError) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>No se pudo cargar la configuración</CardTitle>
+          <CardDescription>{settingsQuery.error.message}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button type="button" variant="outline" onClick={() => void settingsQuery.refetch()}>
+            Reintentar
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-[#cbd9e8] shadow-sm">
       <CardHeader>
         <CardTitle className="text-xl text-[#102a5c]">Datos públicos del sitio</CardTitle>
         <CardDescription>
-          Estos valores se usan en el pie de página, contacto, mapa y chatbot. Los cambios se guardan en PostgreSQL.
+          Estos datos se guardan en PostgreSQL y se usan en las secciones públicas de contacto y atención.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
+        <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm text-slate-700">
+          <p className="font-semibold text-[#102a5c]">Dirección del instituto</p>
+          <p className="mt-1">Carlos Tejedor 3062, Munro, Buenos Aires, Argentina</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Esta ubicación está fijada como dirección oficial del sitio para evitar que el mapa y la información pública queden desactualizados.
+          </p>
+        </div>
         <div className="grid gap-4 md:grid-cols-2">
           {EDITOR_SETTINGS.map(field => (
             <div className="space-y-2" key={field.key}>
-              <Label htmlFor={`setting-${field.key}`}>{field.label}</Label>
+              <Label htmlFor={\`setting-\${field.key}\`}>{field.label}</Label>
               <Input
-                id={`setting-${field.key}`}
+                id={\`setting-\${field.key}\`}
                 type={"type" in field ? field.type : "text"}
+                step={field.key === "site_latitude" || field.key === "site_longitude" ? "any" : undefined}
                 value={values[field.key] ?? ""}
                 placeholder={field.placeholder}
-                onChange={event => setValues(current => ({ ...current, [field.key]: event.target.value }))}
+                onChange={event =>
+                  setValues(current => ({ ...current, [field.key]: event.target.value }))
+                }
               />
             </div>
           ))}
+          <div className="flex items-center justify-between rounded-xl border p-3">
+            <div className="space-y-1">
+              <Label htmlFor="setting-feature_chatbot">Chatbot activo</Label>
+              <p className="text-xs text-slate-500">Habilita o deshabilita el asistente del sitio.</p>
+            </div>
+            <Switch
+              id="setting-feature_chatbot"
+              checked={(values.feature_chatbot ?? "true") === "true"}
+              onCheckedChange={checked =>
+                setValues(current => ({ ...current, feature_chatbot: checked ? "true" : "false" }))
+              }
+            />
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Button onClick={save} disabled={saveMutation.isPending || !settingsQuery.data}>
-            {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" onClick={save} disabled={saveMutation.isPending || !settingsQuery.data}>
+            {saveMutation.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
             Guardar datos del sitio
           </Button>
-          {saved && <span className="text-sm font-medium text-emerald-700">Configuración guardada.</span>}
-          {saveMutation.error && <span className="text-sm text-rose-700">No se pudo guardar.</span>}
+          {saved && <span role="status" className="text-sm font-medium text-emerald-700">Configuración guardada.</span>}
         </div>
       </CardContent>
     </Card>
@@ -97,58 +202,405 @@ function ContentLibraryEditor() {
   const faqQuery = trpc.chatbot.listAll.useQuery();
   const testimonialQuery = trpc.testimonials.listAll.useQuery();
   const galleryQuery = trpc.gallery.listAll.useQuery();
-  const [faq, setFaq] = useState({ question: "", answer: "", keywords: "", category: "" });
-  const [testimonial, setTestimonial] = useState({ authorName: "", authorRole: "", content: "", rating: "5" });
-  const [image, setImage] = useState({ url: "", caption: "" });
 
-  const createFaq = trpc.chatbot.createFaq.useMutation({ onSuccess: async () => { setFaq({ question: "", answer: "", keywords: "", category: "" }); await utils.chatbot.listAll.invalidate(); } });
-  const updateFaq = trpc.chatbot.updateFaq.useMutation({ onSuccess: () => void utils.chatbot.listAll.invalidate() });
-  const deleteFaq = trpc.chatbot.deleteFaq.useMutation({ onSuccess: () => void utils.chatbot.listAll.invalidate() });
-  const createTestimonial = trpc.testimonials.create.useMutation({ onSuccess: async () => { setTestimonial({ authorName: "", authorRole: "", content: "", rating: "5" }); await utils.testimonials.listAll.invalidate(); } });
-  const updateTestimonial = trpc.testimonials.update.useMutation({ onSuccess: () => void utils.testimonials.listAll.invalidate() });
-  const deleteTestimonial = trpc.testimonials.delete.useMutation({ onSuccess: () => void utils.testimonials.listAll.invalidate() });
-  const createImage = trpc.gallery.create.useMutation({ onSuccess: async () => { setImage({ url: "", caption: "" }); await utils.gallery.listAll.invalidate(); } });
-  const updateImage = trpc.gallery.update.useMutation({ onSuccess: () => void utils.gallery.listAll.invalidate() });
-  const deleteImage = trpc.gallery.delete.useMutation({ onSuccess: () => void utils.gallery.listAll.invalidate() });
+  const [faq, setFaq] = useState<FaqDraft>(emptyFaq);
+  const [testimonial, setTestimonial] = useState<TestimonialDraft>(emptyTestimonial);
+  const [image, setImage] = useState<GalleryDraft>(emptyGallery);
+  const [faqDrafts, setFaqDrafts] = useState<Record<number, FaqDraft>>({});
+  const [testimonialDrafts, setTestimonialDrafts] = useState<Record<number, TestimonialDraft>>({});
+  const [galleryDrafts, setGalleryDrafts] = useState<Record<number, GalleryDraft>>({});
+
+  useEffect(() => {
+    if (!faqQuery.data) return;
+    setFaqDrafts(Object.fromEntries(faqQuery.data.map(item => [
+      item.id,
+      {
+        question: item.question,
+        answer: item.answer,
+        keywords: item.keywords ?? "",
+        category: item.category ?? "",
+        displayOrder: String(item.displayOrder ?? 0),
+      },
+    ])));
+  }, [faqQuery.data]);
+
+  useEffect(() => {
+    if (!testimonialQuery.data) return;
+    setTestimonialDrafts(Object.fromEntries(testimonialQuery.data.map(item => [
+      item.id,
+      {
+        authorName: item.authorName,
+        authorRole: item.authorRole ?? "",
+        content: item.content,
+        rating: String(item.rating ?? 5),
+        displayOrder: String(item.displayOrder ?? 0),
+      },
+    ])));
+  }, [testimonialQuery.data]);
+
+  useEffect(() => {
+    if (!galleryQuery.data) return;
+    setGalleryDrafts(Object.fromEntries(galleryQuery.data.map(item => [
+      item.id,
+      {
+        url: item.url,
+        caption: item.caption ?? "",
+        displayOrder: String(item.displayOrder ?? 0),
+      },
+    ])));
+  }, [galleryQuery.data]);
+
+  const refreshFaqs = async () => {
+    await utils.chatbot.listAll.invalidate();
+  };
+  const refreshTestimonials = async () => {
+    await Promise.all([
+      utils.testimonials.listAll.invalidate(),
+      utils.testimonials.list.invalidate(),
+    ]);
+    refreshTestimonialsPreview();
+  };
+  const refreshGallery = async () => {
+    await utils.gallery.listAll.invalidate();
+    await utils.gallery.list.invalidate();
+  };
+
+  const createFaq = trpc.chatbot.createFaq.useMutation({
+    onSuccess: async () => {
+      setFaq({ ...emptyFaq, displayOrder: String(nextDisplayOrder(faqQuery.data ?? [])) });
+      await refreshFaqs();
+      toast.success("Pregunta agregada.");
+    },
+    onError: error => toast.error(error.message || "No se pudo agregar la pregunta."),
+  });
+  const updateFaq = trpc.chatbot.updateFaq.useMutation({
+    onSuccess: async () => {
+      await refreshFaqs();
+      toast.success("Pregunta guardada.");
+    },
+    onError: error => toast.error(error.message || "No se pudo guardar la pregunta."),
+  });
+  const deleteFaq = trpc.chatbot.deleteFaq.useMutation({
+    onSuccess: async () => {
+      await refreshFaqs();
+      toast.success("Pregunta eliminada.");
+    },
+    onError: error => toast.error(error.message || "No se pudo eliminar la pregunta."),
+  });
+
+  const createTestimonial = trpc.testimonials.create.useMutation({
+    onSuccess: async () => {
+      setTestimonial({ ...emptyTestimonial, displayOrder: String(nextDisplayOrder(testimonialQuery.data ?? [])) });
+      await refreshTestimonials();
+      toast.success("Testimonio agregado. Ya está disponible para la landing.");
+    },
+    onError: error => toast.error(error.message || "No se pudo agregar el testimonio."),
+  });
+  const updateTestimonial = trpc.testimonials.update.useMutation({
+    onSuccess: refreshTestimonials,
+    onError: error => toast.error(error.message || "No se pudo guardar el testimonio."),
+  });
+  const deleteTestimonial = trpc.testimonials.delete.useMutation({
+    onSuccess: refreshTestimonials,
+    onError: error => toast.error(error.message || "No se pudo eliminar el testimonio."),
+  });
+
+  const createImage = trpc.gallery.create.useMutation({
+    onSuccess: async () => {
+      setImage({ ...emptyGallery, displayOrder: String(nextDisplayOrder(galleryQuery.data ?? [])) });
+      await refreshGallery();
+      toast.success("Imagen agregada a la galería.");
+    },
+    onError: error => toast.error(error.message || "No se pudo agregar la imagen."),
+  });
+  const updateImage = trpc.gallery.update.useMutation({
+    onSuccess: async () => {
+      await refreshGallery();
+      toast.success("Imagen guardada.");
+    },
+    onError: error => toast.error(error.message || "No se pudo guardar la imagen."),
+  });
+  const deleteImage = trpc.gallery.delete.useMutation({
+    onSuccess: async () => {
+      await refreshGallery();
+      toast.success("Imagen eliminada.");
+    },
+    onError: error => toast.error(error.message || "No se pudo eliminar la imagen."),
+  });
+
+  const updateFaqDraft = (id: number, patch: Partial<FaqDraft>) =>
+    setFaqDrafts(current => ({ ...current, [id]: { ...(current[id] ?? emptyFaq), ...patch } }));
+  const updateTestimonialDraft = (id: number, patch: Partial<TestimonialDraft>) =>
+    setTestimonialDrafts(current => ({ ...current, [id]: { ...(current[id] ?? emptyTestimonial), ...patch } }));
+  const updateGalleryDraft = (id: number, patch: Partial<GalleryDraft>) =>
+    setGalleryDrafts(current => ({ ...current, [id]: { ...(current[id] ?? emptyGallery), ...patch } }));
 
   return (
     <Card className="border-[#cbd9e8] shadow-sm">
       <CardHeader>
         <CardTitle className="text-xl text-[#102a5c]">Contenido conectado al sitio</CardTitle>
         <CardDescription>
-          Todo lo que cargues acá se guarda en PostgreSQL. Las FAQs activas son la fuente que consulta el chatbot antes de usar su respuesta general.
+          Administrá preguntas frecuentes, testimonios reales y fotos de la galería. Cada elemento tiene su propio guardado y se conserva en PostgreSQL.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-8">
         <section className="space-y-4 rounded-xl border border-slate-200 p-4">
-          <div><h3 className="font-bold text-[#102a5c]">Preguntas del chatbot</h3><p className="text-sm text-slate-500">Escribí la pregunta y una respuesta real. Las palabras clave ayudan a encontrarla.</p></div>
+          <div>
+            <h3 className="font-bold text-[#102a5c]">Preguntas del chatbot</h3>
+            <p className="text-sm text-slate-500">Las preguntas activas son la fuente prioritaria del chatbot.</p>
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
-            <Input placeholder="Pregunta, por ejemplo: ¿Qué horarios tienen?" value={faq.question} onChange={e => setFaq({ ...faq, question: e.target.value })} />
-            <Input placeholder="Palabras clave: horarios, clases, turno" value={faq.keywords} onChange={e => setFaq({ ...faq, keywords: e.target.value })} />
+            <Input placeholder="Pregunta, por ejemplo: ¿Qué horarios tienen?" value={faq.question} onChange={event => setFaq(current => ({ ...current, question: event.target.value }))} />
+            <Input placeholder="Categoría (opcional)" value={faq.category} onChange={event => setFaq(current => ({ ...current, category: event.target.value }))} />
+            <Input placeholder="Palabras clave separadas por coma" value={faq.keywords} onChange={event => setFaq(current => ({ ...current, keywords: event.target.value }))} />
+            <Input type="number" min={0} max={10000} placeholder="Orden" value={faq.displayOrder} onChange={event => setFaq(current => ({ ...current, displayOrder: event.target.value }))} />
           </div>
-          <Textarea placeholder="Respuesta que debe dar el chatbot…" value={faq.answer} onChange={e => setFaq({ ...faq, answer: e.target.value })} rows={3} />
-          <Button type="button" disabled={!faq.question.trim() || !faq.answer.trim() || createFaq.isPending} onClick={() => createFaq.mutate({ ...faq, isActive: true, displayOrder: 0 })}><Save className="mr-2 h-4 w-4" />Agregar pregunta</Button>
-          <div className="space-y-3">
-            {faqQuery.data?.map(item => <div key={item.id} className="grid gap-2 rounded-lg border bg-slate-50 p-3 md:grid-cols-[1fr_1fr_auto]">
-              <div><Label>Pregunta</Label><Input defaultValue={item.question} onBlur={e => updateFaq.mutate({ id: item.id, question: e.target.value })} /></div>
-              <div><Label>Respuesta</Label><Textarea defaultValue={item.answer} rows={2} onBlur={e => updateFaq.mutate({ id: item.id, answer: e.target.value })} /></div>
-              <div className="flex items-end gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateFaq.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Activa" : "Inactiva"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar pregunta" onClick={() => deleteFaq.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div>
-            </div>)}
+          <Textarea placeholder="Respuesta que debe dar el chatbot…" value={faq.answer} onChange={event => setFaq(current => ({ ...current, answer: event.target.value }))} rows={3} />
+          <Button
+            type="button"
+            disabled={!faq.question.trim() || faq.question.trim().length < 5 || !faq.answer.trim() || faq.answer.trim().length < 10 || createFaq.isPending}
+            onClick={() => createFaq.mutate({
+              question: faq.question,
+              answer: faq.answer,
+              keywords: faq.keywords || undefined,
+              category: faq.category || undefined,
+              isActive: true,
+              displayOrder: Math.max(0, Number(faq.displayOrder) || 0),
+            })}
+          >
+            {createFaq.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            Agregar pregunta
+          </Button>
+
+          {faqQuery.isLoading ? (
+            <p className="text-sm text-slate-500">Cargando preguntas…</p>
+          ) : faqQuery.isError ? (
+            <div className="flex flex-wrap items-center gap-3 text-sm text-rose-700">
+              <span>{faqQuery.error.message}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void faqQuery.refetch()}>Reintentar</Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {[...(faqQuery.data ?? [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map(item => {
+                const draft = faqDrafts[item.id] ?? {
+                  question: item.question,
+                  answer: item.answer,
+                  keywords: item.keywords ?? "",
+                  category: item.category ?? "",
+                  displayOrder: String(item.displayOrder ?? 0),
+                };
+                return (
+                  <div key={item.id} className="space-y-3 rounded-lg border bg-slate-50 p-3">
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <div className="space-y-1"><Label>Pregunta</Label><Input value={draft.question} onChange={event => updateFaqDraft(item.id, { question: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Categoría</Label><Input value={draft.category} onChange={event => updateFaqDraft(item.id, { category: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Palabras clave</Label><Input value={draft.keywords} onChange={event => updateFaqDraft(item.id, { keywords: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Orden</Label><Input type="number" min={0} max={10000} value={draft.displayOrder} onChange={event => updateFaqDraft(item.id, { displayOrder: event.target.value })} /></div>
+                    </div>
+                    <div className="space-y-1"><Label>Respuesta</Label><Textarea value={draft.answer} onChange={event => updateFaqDraft(item.id, { answer: event.target.value })} rows={3} /></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex gap-2">
+                        <Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" disabled={updateFaq.isPending} onClick={() => updateFaq.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Activa" : "Inactiva"}</Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label="Eliminar pregunta" disabled={deleteFaq.isPending} onClick={() => { if (window.confirm("¿Eliminar esta pregunta del chatbot?")) deleteFaq.mutate({ id: item.id }); }}><Trash2 className="h-4 w-4 text-rose-600" /></Button>
+                      </div>
+                      <Button type="button" size="sm" disabled={updateFaq.isPending || !draft.question.trim() || draft.question.trim().length < 5 || !draft.answer.trim() || draft.answer.trim().length < 10} onClick={() => updateFaq.mutate({
+                        id: item.id,
+                        question: draft.question,
+                        answer: draft.answer,
+                        keywords: draft.keywords,
+                        category: draft.category,
+                        displayOrder: Math.max(0, Number(draft.displayOrder) || 0),
+                      })}>
+                        <Save className="mr-2 h-4 w-4" />Guardar cambios
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+              {faqQuery.data?.length === 0 && <p className="text-sm text-slate-500">Todavía no hay preguntas cargadas.</p>}
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-4 rounded-xl border border-[#d9e2ef] bg-[#fbfdff] p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 className="font-bold text-[#102a5c]">Testimonios de alumnos</h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Agregá testimonios reales. Los que estén activos se muestran en la landing y reemplazan por completo los ejemplos de plantilla.
+              </p>
+            </div>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#246bce]">
+              {(testimonialQuery.data ?? []).filter(item => item.isActive).length} visibles
+            </span>
           </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-1"><Label htmlFor="new-testimonial-name">Nombre</Label><Input id="new-testimonial-name" placeholder="Nombre de la persona" value={testimonial.authorName} onChange={event => setTestimonial(current => ({ ...current, authorName: event.target.value }))} /></div>
+            <div className="space-y-1"><Label htmlFor="new-testimonial-role">Relación o curso (opcional)</Label><Input id="new-testimonial-role" placeholder="Ej.: Alumna de adultos / Madre de alumno" value={testimonial.authorRole} onChange={event => setTestimonial(current => ({ ...current, authorRole: event.target.value }))} /></div>
+            <div className="space-y-1"><Label htmlFor="new-testimonial-rating">Calificación (1 a 5)</Label><Input id="new-testimonial-rating" type="number" min={1} max={5} value={testimonial.rating} onChange={event => setTestimonial(current => ({ ...current, rating: event.target.value }))} /></div>
+            <div className="space-y-1"><Label htmlFor="new-testimonial-order">Orden</Label><Input id="new-testimonial-order" type="number" min={0} max={10000} value={testimonial.displayOrder} onChange={event => setTestimonial(current => ({ ...current, displayOrder: event.target.value }))} /></div>
+          </div>
+          <div className="space-y-1"><Label htmlFor="new-testimonial-content">Testimonio</Label><Textarea id="new-testimonial-content" placeholder="Escribí el testimonio con autorización de la persona…" value={testimonial.content} onChange={event => setTestimonial(current => ({ ...current, content: event.target.value }))} rows={4} maxLength={2000} /></div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              disabled={
+                !testimonial.authorName.trim() ||
+                testimonial.authorName.trim().length < 2 ||
+                !testimonial.content.trim() ||
+                testimonial.content.trim().length < 5 ||
+                Number(testimonial.rating) < 1 ||
+                Number(testimonial.rating) > 5 ||
+                !Number.isInteger(Number(testimonial.rating)) ||
+                createTestimonial.isPending
+              }
+              onClick={() => createTestimonial.mutate({
+                authorName: testimonial.authorName,
+                authorRole: testimonial.authorRole || undefined,
+                content: testimonial.content,
+                rating: Number(testimonial.rating),
+                isActive: true,
+                displayOrder: Math.max(0, Number(testimonial.displayOrder) || 0),
+              })}
+            >
+              {createTestimonial.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              Agregar testimonio
+            </Button>
+            <span className="text-xs text-slate-500">Los nuevos testimonios quedan visibles al agregarlos.</span>
+          </div>
+
+          {testimonialQuery.isLoading ? (
+            <p className="text-sm text-slate-500">Cargando testimonios…</p>
+          ) : testimonialQuery.isError ? (
+            <div className="flex flex-wrap items-center gap-3 text-sm text-rose-700">
+              <span>{testimonialQuery.error.message}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void testimonialQuery.refetch()}>Reintentar</Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {[...(testimonialQuery.data ?? [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map(item => {
+                const draft = testimonialDrafts[item.id] ?? {
+                  authorName: item.authorName,
+                  authorRole: item.authorRole ?? "",
+                  content: item.content,
+                  rating: String(item.rating ?? 5),
+                  displayOrder: String(item.displayOrder ?? 0),
+                };
+                return (
+                  <div key={item.id} className="space-y-3 rounded-xl border bg-white p-4 shadow-sm">
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <div className="space-y-1"><Label>Nombre</Label><Input value={draft.authorName} onChange={event => updateTestimonialDraft(item.id, { authorName: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Relación o curso</Label><Input value={draft.authorRole} onChange={event => updateTestimonialDraft(item.id, { authorRole: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Calificación (1 a 5)</Label><Input type="number" min={1} max={5} value={draft.rating} onChange={event => updateTestimonialDraft(item.id, { rating: event.target.value })} /></div>
+                      <div className="space-y-1"><Label>Orden de aparición</Label><Input type="number" min={0} max={10000} value={draft.displayOrder} onChange={event => updateTestimonialDraft(item.id, { displayOrder: event.target.value })} /></div>
+                    </div>
+                    <div className="space-y-1"><Label>Texto del testimonio</Label><Textarea value={draft.content} onChange={event => updateTestimonialDraft(item.id, { content: event.target.value })} rows={3} maxLength={2000} /></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" disabled={updateTestimonial.isPending} onClick={() => updateTestimonial.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible en la landing" : "Oculto"}</Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label="Eliminar testimonio" disabled={deleteTestimonial.isPending} onClick={() => { if (window.confirm("¿Eliminar este testimonio definitivamente?")) deleteTestimonial.mutate({ id: item.id }); }}><Trash2 className="h-4 w-4 text-rose-600" /></Button>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={
+                          updateTestimonial.isPending ||
+                          !draft.authorName.trim() ||
+                          draft.authorName.trim().length < 2 ||
+                          !draft.content.trim() ||
+                          draft.content.trim().length < 5 ||
+                          !Number.isInteger(Number(draft.rating)) ||
+                          Number(draft.rating) < 1 ||
+                          Number(draft.rating) > 5
+                        }
+                        onClick={() => updateTestimonial.mutate({
+                          id: item.id,
+                          authorName: draft.authorName,
+                          authorRole: draft.authorRole,
+                          content: draft.content,
+                          rating: Number(draft.rating),
+                          displayOrder: Math.max(0, Number(draft.displayOrder) || 0),
+                        })}
+                      >
+                        <Save className="mr-2 h-4 w-4" />Guardar cambios
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+              {testimonialQuery.data?.length === 0 && (
+                <div className="rounded-xl border border-dashed p-6 text-center">
+                  <p className="font-semibold text-[#102a5c]">Todavía no cargaste testimonios.</p>
+                  <p className="mt-1 text-sm text-slate-500">Cuando agregues uno y esté visible, va a aparecer acá en la landing. No se mostrarán opiniones ficticias de ejemplo.</p>
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="space-y-4 rounded-xl border border-slate-200 p-4">
-          <div><h3 className="font-bold text-[#102a5c]">Testimonios</h3><p className="text-sm text-slate-500">Editá los testimonios que aparecen en la landing.</p></div>
-          <div className="grid gap-3 md:grid-cols-2"><Input placeholder="Nombre" value={testimonial.authorName} onChange={e => setTestimonial({ ...testimonial, authorName: e.target.value })} /><Input placeholder="Rol o empresa" value={testimonial.authorRole} onChange={e => setTestimonial({ ...testimonial, authorRole: e.target.value })} /></div>
-          <Textarea placeholder="Testimonio real…" value={testimonial.content} onChange={e => setTestimonial({ ...testimonial, content: e.target.value })} rows={3} />
-          <Button type="button" disabled={!testimonial.authorName.trim() || !testimonial.content.trim() || createTestimonial.isPending} onClick={() => createTestimonial.mutate({ ...testimonial, rating: Number(testimonial.rating), isActive: true, displayOrder: 0 })}><Save className="mr-2 h-4 w-4" />Agregar testimonio</Button>
-          <div className="space-y-3">{testimonialQuery.data?.map(item => <div key={item.id} className="grid gap-2 rounded-lg border bg-slate-50 p-3 md:grid-cols-[180px_1fr_auto]"><div><Input defaultValue={item.authorName} onBlur={e => updateTestimonial.mutate({ id: item.id, authorName: e.target.value })} /><Input className="mt-2" defaultValue={item.authorRole ?? ""} onBlur={e => updateTestimonial.mutate({ id: item.id, authorRole: e.target.value })} /></div><Textarea defaultValue={item.content} rows={3} onBlur={e => updateTestimonial.mutate({ id: item.id, content: e.target.value })} /><div className="flex items-end gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateTestimonial.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible" : "Oculto"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar testimonio" onClick={() => deleteTestimonial.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div></div>)}</div>
-        </section>
+          <div>
+            <h3 className="font-bold text-[#102a5c]">Galería e imágenes</h3>
+            <p className="text-sm text-slate-500">Subí imágenes, editá sus descripciones y orden, y elegí cuáles se muestran públicamente.</p>
+          </div>
+          <div className="grid gap-4 rounded-xl bg-slate-50 p-3 md:grid-cols-[260px_1fr]">
+            <ImageUpload currentUrl={image.url || undefined} onUploadSuccess={url => setImage(current => ({ ...current, url }))} />
+            <div className="space-y-3">
+              <Input placeholder="Descripción de la imagen" value={image.caption} onChange={event => setImage(current => ({ ...current, caption: event.target.value }))} />
+              <Input type="number" min={0} max={10000} placeholder="Orden" value={image.displayOrder} onChange={event => setImage(current => ({ ...current, displayOrder: event.target.value }))} />
+              <Button type="button" disabled={!image.url.trim() || createImage.isPending} onClick={() => createImage.mutate({ url: image.url, caption: image.caption || undefined, displayOrder: Math.max(0, Number(image.displayOrder) || 0), isActive: true })}>
+                {createImage.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                Agregar imagen
+              </Button>
+            </div>
+          </div>
 
-        <section className="space-y-4 rounded-xl border border-slate-200 p-4">
-          <div><h3 className="font-bold text-[#102a5c]">Galería e imágenes</h3><p className="text-sm text-slate-500">Subí imágenes nuevas al bucket y elegí cuáles quedan visibles en la galería.</p></div>
-          <div className="grid gap-4 md:grid-cols-[260px_1fr]"><ImageUpload currentUrl={image.url || undefined} onUploadSuccess={url => setImage({ ...image, url })} /><div className="space-y-3"><Input placeholder="Descripción de la imagen" value={image.caption} onChange={e => setImage({ ...image, caption: e.target.value })} /><Button type="button" disabled={!image.url || createImage.isPending} onClick={() => createImage.mutate({ url: image.url, caption: image.caption, displayOrder: 0, isActive: true })}><Save className="mr-2 h-4 w-4" />Agregar imagen</Button></div></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{galleryQuery.data?.map(item => <div key={item.id} className="overflow-hidden rounded-lg border bg-slate-50"><img src={item.url} alt={item.caption || "Imagen de la galería"} className="h-32 w-full object-cover" /><div className="space-y-2 p-3"><Input defaultValue={item.caption ?? ""} onBlur={e => updateImage.mutate({ id: item.id, caption: e.target.value })} /><div className="flex justify-between gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateImage.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible" : "Oculta"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar imagen" onClick={() => deleteImage.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div></div></div>)}</div>
+          {galleryQuery.isLoading ? (
+            <p className="text-sm text-slate-500">Cargando galería…</p>
+          ) : galleryQuery.isError ? (
+            <div className="flex flex-wrap items-center gap-3 text-sm text-rose-700">
+              <span>{galleryQuery.error.message}</span>
+              <Button type="button" size="sm" variant="outline" onClick={() => void galleryQuery.refetch()}>Reintentar</Button>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[...(galleryQuery.data ?? [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)).map(item => {
+                const draft = galleryDrafts[item.id] ?? {
+                  url: item.url,
+                  caption: item.caption ?? "",
+                  displayOrder: String(item.displayOrder ?? 0),
+                };
+                return (
+                  <div key={item.id} className="overflow-hidden rounded-xl border bg-white">
+                    <div className="p-3">
+                      <ImageUpload currentUrl={draft.url || item.url} onUploadSuccess={url => updateGalleryDraft(item.id, { url })} />
+                    </div>
+                    <div className="space-y-2 p-3 pt-0">
+                      <Label>Descripción</Label>
+                      <Input value={draft.caption} onChange={event => updateGalleryDraft(item.id, { caption: event.target.value })} />
+                      <Label>Orden</Label>
+                      <Input type="number" min={0} max={10000} value={draft.displayOrder} onChange={event => updateGalleryDraft(item.id, { displayOrder: event.target.value })} />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex gap-2">
+                          <Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" disabled={updateImage.isPending} onClick={() => updateImage.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible" : "Oculta"}</Button>
+                          <Button type="button" variant="ghost" size="icon" aria-label="Eliminar imagen" disabled={deleteImage.isPending} onClick={() => { if (window.confirm("¿Eliminar esta imagen de la galería?")) deleteImage.mutate({ id: item.id }); }}><Trash2 className="h-4 w-4 text-rose-600" /></Button>
+                        </div>
+                        <Button type="button" size="sm" disabled={updateImage.isPending || !draft.url.trim()} onClick={() => updateImage.mutate({
+                          id: item.id,
+                          url: draft.url,
+                          caption: draft.caption,
+                          displayOrder: Math.max(0, Number(draft.displayOrder) || 0),
+                        })}>
+                          <Save className="mr-2 h-4 w-4" />Guardar
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {galleryQuery.data?.length === 0 && <p className="text-sm text-slate-500">Todavía no hay imágenes cargadas.</p>}
+            </div>
+          )}
         </section>
       </CardContent>
     </Card>
