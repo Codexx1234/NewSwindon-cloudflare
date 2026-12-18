@@ -13,7 +13,7 @@ interface MapViewProps {
 
 const DEFAULT_ADDRESS = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
 
-export function MapView({ address, lat, lng, className = "", compact = false, footer = false }: MapViewProps) {
+export function MapView({ address, className = "", compact = false, footer = false }: MapViewProps) {
   const displayAddress = address?.trim() || DEFAULT_ADDRESS;
   // Always geocode the canonical street address: saved legacy coordinates may point to Carapachay.
   const mapQuery = displayAddress;
