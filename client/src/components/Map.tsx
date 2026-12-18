@@ -11,12 +11,12 @@ interface MapViewProps {
   footer?: boolean;
 }
 
-const DEFAULT_ADDRESS = "Carapachay, Buenos Aires, Argentina";
+const DEFAULT_ADDRESS = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
 
 export function MapView({ address, lat, lng, className = "", compact = false, footer = false }: MapViewProps) {
   const displayAddress = address?.trim() || DEFAULT_ADDRESS;
-  const hasCoordinates = Number.isFinite(lat) && Number.isFinite(lng);
-  const mapQuery = hasCoordinates ? `${lat},${lng}` : displayAddress;
+  // Always geocode the canonical street address: saved legacy coordinates may point to Carapachay.
+  const mapQuery = displayAddress;
   const mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
   const externalMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
   const trackMapClick = trpc.metrics.trackMapClick.useMutation();
