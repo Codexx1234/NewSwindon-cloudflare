@@ -228,7 +228,21 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Fallback visible while React loads or if a stale browser bundle fails. React replaces this node on mount. -->
+      <div style="min-height:100vh;background:#fbf7f0;color:#102a5c;font-family:Arial,sans-serif">
+        <header style="background:#fff;padding:20px 6%;border-bottom:1px solid #e7ded2;display:flex;align-items:center;justify-content:space-between;gap:20px">
+          <a href="/" style="color:#102a5c;text-decoration:none;font-weight:800;font-size:24px">New<span style="color:#e51d2a">Swindon</span></a>
+          <a href="https://wa.me/5491130707350" style="background:#102a5c;color:#fff;border-radius:999px;padding:11px 18px;text-decoration:none;font-weight:700">Hablemos</a>
+        </header>
+        <main style="max-width:1100px;margin:0 auto;padding:80px 6%">
+          <p style="color:#bd7445;text-transform:uppercase;letter-spacing:.12em;font-weight:700">Academia de inglés en Carapachay</p>
+          <h1 style="font-size:clamp(38px,6vw,76px);line-height:1.02;margin:18px 0">Inglés que acompaña cada etapa.</h1>
+          <p style="font-size:20px;line-height:1.7;max-width:680px;color:#38506f">Clases para niños, adolescentes y adultos, preparación Cambridge, conversación, formación académica e inglés para empresas.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a href="/cursos" style="background:#c76f4f;color:#fff;border-radius:999px;padding:14px 20px;text-decoration:none;font-weight:700">Ver cursos</a><a href="/profesorados-traductorado" style="border:1px solid #102a5c;color:#102a5c;border-radius:999px;padding:14px 20px;text-decoration:none;font-weight:700">Formación académica</a></div>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 
