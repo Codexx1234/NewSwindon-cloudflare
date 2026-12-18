@@ -5,14 +5,6 @@ import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
-interface Testimonial {
-  id: number;
-  authorName: string;
-  authorRole: string | null;
-  content: string;
-  rating: number | null;
-}
-
 export function TestimonialsCarousel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -25,6 +17,7 @@ export function TestimonialsCarousel() {
     refetchOnWindowFocus: false,
   });
   const testimonials = testimonialsQuery.data ?? [];
+  const refetchTestimonials = testimonialsQuery.refetch;
 
   // The editor refreshes the embedded live preview after testimonial changes.
   useEffect(() => {
@@ -36,12 +29,12 @@ export function TestimonialsCarousel() {
       ) {
         return;
       }
-      void testimonialsQuery.refetch();
+      void refetchTestimonials();
     };
 
     window.addEventListener("message", handleEditorRefresh);
     return () => window.removeEventListener("message", handleEditorRefresh);
-  }, [testimonialsQuery.refetch]);
+  }, [refetchTestimonials]);
 
   const nextSlide = useCallback(() => {
     setCurrentIndex(prev => (prev + 1) % testimonials.length);
