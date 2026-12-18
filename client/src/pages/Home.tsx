@@ -788,7 +788,7 @@ export default function Home() {
             addressRegion: "Buenos Aires",
             addressCountry: "AR",
           },
-          areaServed: "Munro, Buenos Aires, Argentina",
+          areaServed: "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina",
         }}
       />
       <HeroSection />
