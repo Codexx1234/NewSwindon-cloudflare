@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Loader2, Lock, LogOut, Save, WandSparkles } from "lucide-react";
+import { ExternalLink, Loader2, Lock, LogOut, Save, Trash2, WandSparkles } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import VisualPageEditor from "@/components/VisualPageEditor";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
+import { ImageUpload } from "@/components/ImageUpload";
 
 const EDITOR_SETTINGS = [
   { key: "site_phone", label: "Teléfono", placeholder: "15 3070-7350" },
@@ -85,6 +87,69 @@ function SiteSettingsEditor() {
           {saved && <span className="text-sm font-medium text-emerald-700">Configuración guardada.</span>}
           {saveMutation.error && <span className="text-sm text-rose-700">No se pudo guardar.</span>}
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function ContentLibraryEditor() {
+  const utils = trpc.useUtils();
+  const faqQuery = trpc.chatbot.listAll.useQuery();
+  const testimonialQuery = trpc.testimonials.listAll.useQuery();
+  const galleryQuery = trpc.gallery.listAll.useQuery();
+  const [faq, setFaq] = useState({ question: "", answer: "", keywords: "", category: "" });
+  const [testimonial, setTestimonial] = useState({ authorName: "", authorRole: "", content: "", rating: "5" });
+  const [image, setImage] = useState({ url: "", caption: "" });
+
+  const createFaq = trpc.chatbot.createFaq.useMutation({ onSuccess: async () => { setFaq({ question: "", answer: "", keywords: "", category: "" }); await utils.chatbot.listAll.invalidate(); } });
+  const updateFaq = trpc.chatbot.updateFaq.useMutation({ onSuccess: () => void utils.chatbot.listAll.invalidate() });
+  const deleteFaq = trpc.chatbot.deleteFaq.useMutation({ onSuccess: () => void utils.chatbot.listAll.invalidate() });
+  const createTestimonial = trpc.testimonials.create.useMutation({ onSuccess: async () => { setTestimonial({ authorName: "", authorRole: "", content: "", rating: "5" }); await utils.testimonials.listAll.invalidate(); } });
+  const updateTestimonial = trpc.testimonials.update.useMutation({ onSuccess: () => void utils.testimonials.listAll.invalidate() });
+  const deleteTestimonial = trpc.testimonials.delete.useMutation({ onSuccess: () => void utils.testimonials.listAll.invalidate() });
+  const createImage = trpc.gallery.create.useMutation({ onSuccess: async () => { setImage({ url: "", caption: "" }); await utils.gallery.listAll.invalidate(); } });
+  const updateImage = trpc.gallery.update.useMutation({ onSuccess: () => void utils.gallery.listAll.invalidate() });
+  const deleteImage = trpc.gallery.delete.useMutation({ onSuccess: () => void utils.gallery.listAll.invalidate() });
+
+  return (
+    <Card className="border-[#cbd9e8] shadow-sm">
+      <CardHeader>
+        <CardTitle className="text-xl text-[#102a5c]">Contenido conectado al sitio</CardTitle>
+        <CardDescription>
+          Todo lo que cargues acá se guarda en PostgreSQL. Las FAQs activas son la fuente que consulta el chatbot antes de usar su respuesta general.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-8">
+        <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+          <div><h3 className="font-bold text-[#102a5c]">Preguntas del chatbot</h3><p className="text-sm text-slate-500">Escribí la pregunta y una respuesta real. Las palabras clave ayudan a encontrarla.</p></div>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Input placeholder="Pregunta, por ejemplo: ¿Qué horarios tienen?" value={faq.question} onChange={e => setFaq({ ...faq, question: e.target.value })} />
+            <Input placeholder="Palabras clave: horarios, clases, turno" value={faq.keywords} onChange={e => setFaq({ ...faq, keywords: e.target.value })} />
+          </div>
+          <Textarea placeholder="Respuesta que debe dar el chatbot…" value={faq.answer} onChange={e => setFaq({ ...faq, answer: e.target.value })} rows={3} />
+          <Button type="button" disabled={!faq.question.trim() || !faq.answer.trim() || createFaq.isPending} onClick={() => createFaq.mutate({ ...faq, isActive: true, displayOrder: 0 })}><Save className="mr-2 h-4 w-4" />Agregar pregunta</Button>
+          <div className="space-y-3">
+            {faqQuery.data?.map(item => <div key={item.id} className="grid gap-2 rounded-lg border bg-slate-50 p-3 md:grid-cols-[1fr_1fr_auto]">
+              <div><Label>Pregunta</Label><Input defaultValue={item.question} onBlur={e => updateFaq.mutate({ id: item.id, question: e.target.value })} /></div>
+              <div><Label>Respuesta</Label><Textarea defaultValue={item.answer} rows={2} onBlur={e => updateFaq.mutate({ id: item.id, answer: e.target.value })} /></div>
+              <div className="flex items-end gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateFaq.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Activa" : "Inactiva"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar pregunta" onClick={() => deleteFaq.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div>
+            </div>)}
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+          <div><h3 className="font-bold text-[#102a5c]">Testimonios</h3><p className="text-sm text-slate-500">Editá los testimonios que aparecen en la landing.</p></div>
+          <div className="grid gap-3 md:grid-cols-2"><Input placeholder="Nombre" value={testimonial.authorName} onChange={e => setTestimonial({ ...testimonial, authorName: e.target.value })} /><Input placeholder="Rol o empresa" value={testimonial.authorRole} onChange={e => setTestimonial({ ...testimonial, authorRole: e.target.value })} /></div>
+          <Textarea placeholder="Testimonio real…" value={testimonial.content} onChange={e => setTestimonial({ ...testimonial, content: e.target.value })} rows={3} />
+          <Button type="button" disabled={!testimonial.authorName.trim() || !testimonial.content.trim() || createTestimonial.isPending} onClick={() => createTestimonial.mutate({ ...testimonial, rating: Number(testimonial.rating), isActive: true, displayOrder: 0 })}><Save className="mr-2 h-4 w-4" />Agregar testimonio</Button>
+          <div className="space-y-3">{testimonialQuery.data?.map(item => <div key={item.id} className="grid gap-2 rounded-lg border bg-slate-50 p-3 md:grid-cols-[180px_1fr_auto]"><div><Input defaultValue={item.authorName} onBlur={e => updateTestimonial.mutate({ id: item.id, authorName: e.target.value })} /><Input className="mt-2" defaultValue={item.authorRole ?? ""} onBlur={e => updateTestimonial.mutate({ id: item.id, authorRole: e.target.value })} /></div><Textarea defaultValue={item.content} rows={3} onBlur={e => updateTestimonial.mutate({ id: item.id, content: e.target.value })} /><div className="flex items-end gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateTestimonial.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible" : "Oculto"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar testimonio" onClick={() => deleteTestimonial.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div></div>)}</div>
+        </section>
+
+        <section className="space-y-4 rounded-xl border border-slate-200 p-4">
+          <div><h3 className="font-bold text-[#102a5c]">Galería e imágenes</h3><p className="text-sm text-slate-500">Subí imágenes nuevas al bucket y elegí cuáles quedan visibles en la galería.</p></div>
+          <div className="grid gap-4 md:grid-cols-[260px_1fr]"><ImageUpload currentUrl={image.url || undefined} onUploadSuccess={url => setImage({ ...image, url })} /><div className="space-y-3"><Input placeholder="Descripción de la imagen" value={image.caption} onChange={e => setImage({ ...image, caption: e.target.value })} /><Button type="button" disabled={!image.url || createImage.isPending} onClick={() => createImage.mutate({ url: image.url, caption: image.caption, displayOrder: 0, isActive: true })}><Save className="mr-2 h-4 w-4" />Agregar imagen</Button></div></div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{galleryQuery.data?.map(item => <div key={item.id} className="overflow-hidden rounded-lg border bg-slate-50"><img src={item.url} alt={item.caption || "Imagen de la galería"} className="h-32 w-full object-cover" /><div className="space-y-2 p-3"><Input defaultValue={item.caption ?? ""} onBlur={e => updateImage.mutate({ id: item.id, caption: e.target.value })} /><div className="flex justify-between gap-2"><Button type="button" variant={item.isActive ? "default" : "outline"} size="sm" onClick={() => updateImage.mutate({ id: item.id, isActive: !item.isActive })}>{item.isActive ? "Visible" : "Oculta"}</Button><Button type="button" variant="ghost" size="icon" aria-label="Eliminar imagen" onClick={() => deleteImage.mutate({ id: item.id })}><Trash2 className="h-4 w-4 text-rose-600" /></Button></div></div></div>)}</div>
+        </section>
       </CardContent>
     </Card>
   );
@@ -256,6 +321,7 @@ export default function Editar() {
 
       <main className="mx-auto max-w-[1600px] space-y-8 p-4 md:p-6">
         <SiteSettingsEditor />
+        <ContentLibraryEditor />
         <VisualPageEditor />
       </main>
     </div>

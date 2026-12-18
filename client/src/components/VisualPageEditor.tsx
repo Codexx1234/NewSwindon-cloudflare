@@ -861,6 +861,16 @@ export default function VisualPageEditor({
     setDirty(true);
   };
 
+  const updateInlineText = (componentId: string, text: string) => {
+    const row = rows.find(item => item.componentId === componentId);
+    if (!row) return;
+    const type = asComponentType(row.componentType);
+    if (type !== "text" && type !== "button") return;
+    const current = componentId === selectedId ? draftProperties : asProperties(row.properties);
+    updateDraft({ ...current, [type === "button" ? "label" : "text"]: text });
+    setSelectedId(componentId);
+  };
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const undoDraft = () => {
     const previous = undoStack[undoStack.length - 1];
@@ -1316,6 +1326,7 @@ export default function VisualPageEditor({
           selectedVisible={draftVisible}
           dirty={dirty}
           onSelect={selectComponent}
+          onInlineTextChange={updateInlineText}
         />
 
         <Card

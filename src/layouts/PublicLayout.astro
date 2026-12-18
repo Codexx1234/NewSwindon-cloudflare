@@ -85,6 +85,13 @@ const canonical = new URL(canonicalPath, Astro.site ?? Astro.url.origin).toStrin
             const node = document.querySelector('[data-editor-id="' + CSS.escape(row.componentId) + '"]');
             if (!node) return;
             const props = row.properties && typeof row.properties === "object" ? row.properties : {};
+            if (node instanceof HTMLElement && node.matches("h1,h2,h3,p,span,a,button") && node.dataset.editorInlineBound !== "true") {
+              node.contentEditable = "true";
+              node.dataset.editorInlineBound = "true";
+              node.addEventListener("input", () => {
+                window.parent.postMessage({ type: "newswindon-editor-inline-text", componentId: row.componentId, text: node.textContent || "" }, window.location.origin);
+              });
+            }
             if (node.dataset.editorBaselineStyle === undefined) {
               node.dataset.editorBaselineStyle = node.getAttribute("style") || "";
             }
@@ -152,6 +159,10 @@ const canonical = new URL(canonicalPath, Astro.site ?? Astro.url.origin).toStrin
             const target = event.target instanceof Element ? event.target.closest("[data-editor-id]") : null;
             const id = target && target.getAttribute("data-editor-id");
             if (!id) return;
+            if (target instanceof HTMLElement && target.isContentEditable) {
+              window.parent.postMessage({ type: "newswindon-editor-select", componentId: id }, window.location.origin);
+              return;
+            }
             event.preventDefault();
             event.stopPropagation();
             window.parent.postMessage({ type: "newswindon-editor-select", componentId: id }, window.location.origin);
