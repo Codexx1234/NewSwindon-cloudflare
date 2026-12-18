@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Image as ImageIcon, Loader2, Save, Smartphone, Monitor, RotateCcw } from "lucide-react";
+import { ExternalLink, Loader2, Save, Smartphone, Monitor, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
