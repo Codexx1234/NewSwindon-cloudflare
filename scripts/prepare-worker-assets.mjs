@@ -43,7 +43,7 @@ try {
   console.log("Synchronized generated Astro Wrangler bindings");
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
-  throw new Error(`Could not synchronize generated Wrangler config: ${message}`);
+  throw new Error(`Could not synchronize generated Wrangler config: ${message}`, { cause: error });
 }
 
 console.log("Prepared Cloudflare Workers static assets in dist/assets");
