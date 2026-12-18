@@ -83,7 +83,10 @@ export default function LiveSiteEditor() {
       if (data.type === "newswindon-inline-change" && typeof data.selector === "string" && typeof data.value === "string") {
         const edit: InlineEdit = { selector: data.selector, kind: "text", value: data.value.slice(0, 5_000) };
         setDraftEdits(current => upsertEdit(current, edit));
-        setSelected(current => current?.selector === data.selector ? { ...current, value: edit.value } : current);
+        setSelected(current => {
+          if (!current || current.selector !== data.selector) return current;
+          return { ...current, value: edit.value };
+        });
       }
     };
     window.addEventListener("message", onMessage);
