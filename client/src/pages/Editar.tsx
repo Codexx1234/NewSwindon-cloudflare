@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { trpc } from "@/lib/trpc";
 import { ImageUpload } from "@/components/ImageUpload";
+import ContactInbox from "@/components/ContactInbox";
 
 const EDITOR_SETTINGS = [
   { key: "site_phone", label: "Teléfono", placeholder: "15 3070-7350" },
@@ -779,6 +780,7 @@ export default function Editar() {
 
       <main className="mx-auto max-w-[1600px] space-y-8 overflow-x-hidden p-4 md:p-6">
         <SiteSettingsEditor />
+        <ContactInbox />
         <ContentLibraryEditor />
         <VisualPageEditor />
       </main>
