@@ -171,8 +171,8 @@ export function Footer() {
         </div>
       </div>
 
-        <div className="relative border-t border-white/10">
-        <div className="container flex flex-col gap-3 bg-[#102a5c] py-5 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
+      <div className="relative border-t border-[#d9cfbf] bg-[#102a5c]">
+        <div className="container flex flex-col gap-3 py-5 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
           <p>© {currentYear} NewSwindon. Todos los derechos reservados.</p>
         </div>
       </div>
