@@ -1,0 +1,48 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import PublicShell from "../components/PublicShell.astro";
+
+const title = "Política de cookies | NewSwindon";
+const description = "Uso de cookies, almacenamiento local y mediciones técnicas en el sitio de NewSwindon.";
+const structuredData = {
+  "@type": "WebPage",
+  "@id": "https://newswindon.com/cookies/#webpage",
+  name: title,
+  url: "https://newswindon.com/cookies",
+  description,
+  inLanguage: "es-AR",
+};
+---
+
+<PublicLayout title={title} description={description} canonicalPath="/cookies" structuredData={structuredData}>
+  <PublicShell showChatbot={false}>
+    <section class="organic-section organic-section-paper">
+      <div class="container">
+        <article class="legal-page mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-white/95 p-6 shadow-sm md:p-10">
+          <p class="organic-eyebrow">Información legal</p>
+          <h1 class="mt-4 text-4xl font-black text-slate-900 md:text-5xl">Política de cookies</h1>
+          <p class="mt-5 text-sm text-slate-600">Última actualización: septiembre de 2026.</p>
+
+          <div class="mt-8 space-y-7 text-slate-700">
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Qué tecnologías usamos</h2>
+              <p>El sitio puede usar cookies técnicas, sesiones seguras para administración y almacenamiento local del navegador para recordar tu preferencia de consentimiento.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Cookies necesarias</h2>
+              <p>Son las que permiten funciones básicas del sitio, seguridad, sesiones administrativas y envío de formularios. Estas no se desactivan porque son necesarias para operar correctamente.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Medición y analíticas</h2>
+              <p>Si aceptás, podemos registrar métricas simples como vistas de página, clicks de contacto, origen de campañas y rendimiento técnico. Estas mediciones ayudan a mejorar el sitio y entender qué canales son más útiles.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Cómo cambiar tu elección</h2>
+              <p>Podés borrar la preferencia desde la configuración de tu navegador o limpiar los datos del sitio. Al volver a entrar, el aviso de cookies se mostrará nuevamente.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </PublicShell>
+</PublicLayout>

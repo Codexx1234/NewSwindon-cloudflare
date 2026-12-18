@@ -1,0 +1,52 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import PublicShell from "../components/PublicShell.astro";
+
+const title = "Términos y condiciones | NewSwindon";
+const description = "Condiciones generales de uso del sitio web de NewSwindon.";
+const structuredData = {
+  "@type": "WebPage",
+  "@id": "https://newswindon.com/terminos/#webpage",
+  name: title,
+  url: "https://newswindon.com/terminos",
+  description,
+  inLanguage: "es-AR",
+};
+---
+
+<PublicLayout title={title} description={description} canonicalPath="/terminos" structuredData={structuredData}>
+  <PublicShell showChatbot={false}>
+    <section class="organic-section organic-section-paper">
+      <div class="container">
+        <article class="legal-page mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-white/95 p-6 shadow-sm md:p-10">
+          <p class="organic-eyebrow">Información legal</p>
+          <h1 class="mt-4 text-4xl font-black text-slate-900 md:text-5xl">Términos y condiciones</h1>
+          <p class="mt-5 text-sm text-slate-600">Última actualización: septiembre de 2026.</p>
+
+          <div class="mt-8 space-y-7 text-slate-700">
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Uso del sitio</h2>
+              <p>El contenido del sitio tiene finalidad informativa y de contacto. La disponibilidad, modalidad, horarios, cupos y condiciones de cada curso se confirman directamente con NewSwindon.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Información académica</h2>
+              <p>Las descripciones de cursos, niveles y programas orientan sobre la propuesta educativa. La recomendación final puede depender de evaluación inicial, edad, objetivos y disponibilidad.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Propiedad intelectual</h2>
+              <p>Los textos, diseño, marca y materiales propios del sitio pertenecen a NewSwindon o se usan con autorización o licencias aplicables. No está permitido copiarlos o reutilizarlos comercialmente sin autorización.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Enlaces y servicios externos</h2>
+              <p>El sitio puede incluir enlaces a redes sociales, WhatsApp, email, mapas, imágenes o servicios externos. Cada proveedor puede tener sus propias condiciones y políticas.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Cambios</h2>
+              <p>NewSwindon puede actualizar estos términos cuando sea necesario para reflejar cambios operativos, técnicos o legales.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </PublicShell>
+</PublicLayout>

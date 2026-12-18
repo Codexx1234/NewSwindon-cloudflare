@@ -1,0 +1,56 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import PublicShell from "../components/PublicShell.astro";
+
+const title = "Política de privacidad | NewSwindon";
+const description = "Cómo NewSwindon trata los datos personales recibidos por formularios, consultas y navegación del sitio.";
+const structuredData = {
+  "@type": "WebPage",
+  "@id": "https://newswindon.com/privacidad/#webpage",
+  name: title,
+  url: "https://newswindon.com/privacidad",
+  description,
+  inLanguage: "es-AR",
+};
+---
+
+<PublicLayout title={title} description={description} canonicalPath="/privacidad" structuredData={structuredData}>
+  <PublicShell showChatbot={false}>
+    <section class="organic-section organic-section-paper">
+      <div class="container">
+        <article class="legal-page mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-white/95 p-6 shadow-sm md:p-10">
+          <p class="organic-eyebrow">Información legal</p>
+          <h1 class="mt-4 text-4xl font-black text-slate-900 md:text-5xl">Política de privacidad</h1>
+          <p class="mt-5 text-sm text-slate-600">Última actualización: septiembre de 2026.</p>
+
+          <div class="mt-8 space-y-7 text-slate-700">
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Responsable del tratamiento</h2>
+              <p>NewSwindon English Academy, con atención en Carapachay, Buenos Aires, Argentina, utiliza este sitio para informar sobre sus cursos y responder consultas de estudiantes, familias y organizaciones.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Datos que podemos solicitar</h2>
+              <p>Podemos recibir nombre y apellido, email, teléfono, edad o nivel del estudiante, interés de curso, mensaje, empresa, cantidad de participantes y datos técnicos mínimos como fuente, referencia o parámetros UTM cuando llegás desde una campaña.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Para qué usamos los datos</h2>
+              <p>Usamos los datos para responder consultas, orientar sobre cursos, coordinar una primera comunicación, mejorar la experiencia del sitio y medir de forma limitada qué canales de contacto funcionan mejor.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Servicios de terceros</h2>
+              <p>El sitio puede utilizar proveedores necesarios para operar, como hosting en Cloudflare Workers, base de datos PostgreSQL en Neon, almacenamiento de imágenes en R2, métricas técnicas, fuentes web, imágenes externas y herramientas de monitoreo. Estos servicios se configuran procurando limitar los datos compartidos a lo necesario.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Conservación y seguridad</h2>
+              <p>Los datos se conservan durante el tiempo necesario para gestionar la consulta, mantener registros administrativos razonables y cumplir obligaciones aplicables. El sistema incluye controles técnicos como validación de formularios, sesiones httpOnly para administración y medidas para reducir envíos automatizados.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Derechos</h2>
+              <p>Podés solicitar acceso, corrección o eliminación de tus datos escribiendo a <a class="text-[var(--primary)] underline" href="mailto:swindoncollege2@gmail.com">swindoncollege2@gmail.com</a>. Si un dato es necesario para una gestión ya iniciada, podemos conservarlo durante el plazo razonable correspondiente.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </PublicShell>
+</PublicLayout>

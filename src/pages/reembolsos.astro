@@ -1,0 +1,48 @@
+---
+import PublicLayout from "../layouts/PublicLayout.astro";
+import PublicShell from "../components/PublicShell.astro";
+
+const title = "Política de pagos y reembolsos | NewSwindon";
+const description = "Criterios generales sobre pagos, reservas, cancelaciones y reembolsos de servicios educativos.";
+const structuredData = {
+  "@type": "WebPage",
+  "@id": "https://newswindon.com/reembolsos/#webpage",
+  name: title,
+  url: "https://newswindon.com/reembolsos",
+  description,
+  inLanguage: "es-AR",
+};
+---
+
+<PublicLayout title={title} description={description} canonicalPath="/reembolsos" structuredData={structuredData}>
+  <PublicShell showChatbot={false}>
+    <section class="organic-section organic-section-paper">
+      <div class="container">
+        <article class="legal-page mx-auto max-w-4xl rounded-[2rem] border border-slate-200/80 bg-white/95 p-6 shadow-sm md:p-10">
+          <p class="organic-eyebrow">Información legal</p>
+          <h1 class="mt-4 text-4xl font-black text-slate-900 md:text-5xl">Política de pagos y reembolsos</h1>
+          <p class="mt-5 text-sm text-slate-600">Última actualización: septiembre de 2026.</p>
+
+          <div class="mt-8 space-y-7 text-slate-700">
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Alcance</h2>
+              <p>Esta política resume criterios generales. Las condiciones específicas de cada curso, programa o capacitación se informan al momento de contratar o coordinar la inscripción.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Pagos e inscripción</h2>
+              <p>Los importes, medios de pago, vencimientos y eventuales reservas de vacante se confirman por los canales oficiales de NewSwindon antes de iniciar la cursada.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Cancelaciones y cambios</h2>
+              <p>Si necesitás cancelar, reprogramar o consultar por un pago, escribí lo antes posible por los canales de contacto. La posibilidad de reintegro, crédito o reprogramación puede depender del tipo de servicio, fecha de aviso y clases ya prestadas.</p>
+            </section>
+            <section>
+              <h2 class="text-2xl font-bold text-slate-900">Consultas</h2>
+              <p>Para revisar un caso concreto, contactá a <a class="text-[var(--primary)] underline" href="mailto:swindoncollege2@gmail.com">swindoncollege2@gmail.com</a> indicando nombre, curso y detalle del pago o situación.</p>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </PublicShell>
+</PublicLayout>
