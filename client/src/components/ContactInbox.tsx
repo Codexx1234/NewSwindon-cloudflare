@@ -83,7 +83,7 @@ export default function ContactInbox() {
           <div className="space-y-3">
             {(query.data ?? []).map(contact => {
               const phone = contact.phone?.trim() ?? "";
-              const whatsapp = phone ? \`https://wa.me/\${normalizeWhatsAppPhone(phone)}?text=\${encodeURIComponent("¡Hola " + contact.fullName + "! Te contactamos desde NewSwindon por tu consulta.")}\` : null;
+              const whatsapp = phone ? `https://wa.me/${normalizeWhatsAppPhone(phone)}?text=${encodeURIComponent("¡Hola " + contact.fullName + "! Te contactamos desde NewSwindon por tu consulta.")}` : null;
               return (
                 <article key={contact.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -96,13 +96,13 @@ export default function ContactInbox() {
                       <p className="mt-1 text-xs text-slate-500">{new Date(contact.createdAt).toLocaleString("es-AR")}</p>
                     </div>
                     <div className="w-full sm:w-48">
-                      <Label className="sr-only" htmlFor={\`contact-status-\${contact.id}\`}>Estado de la consulta</Label>
+                      <Label className="sr-only" htmlFor={`contact-status-${contact.id}`}>Estado de la consulta</Label>
                       <Select
                         value={contact.status}
                         onValueChange={value => update.mutate({ id: contact.id, status: value as "nuevo" | "contactado" | "en_proceso" | "cerrado" | "no_interesado" })}
                         disabled={update.isPending}
                       >
-                        <SelectTrigger id={\`contact-status-\${contact.id}\`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger id={`contact-status-${contact.id}`}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.entries(STATUS_LABELS).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
                         </SelectContent>
@@ -110,7 +110,7 @@ export default function ContactInbox() {
                     </div>
                   </div>
                   <div className="grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-                    <a className="flex min-w-0 items-center gap-2 break-all hover:text-[#246bce]" href={\`mailto:\${contact.email}\`}><Mail className="h-4 w-4 shrink-0" />{contact.email}</a>
+                    <a className="flex min-w-0 items-center gap-2 break-all hover:text-[#246bce]" href={`mailto:${contact.email}`}><Mail className="h-4 w-4 shrink-0" />{contact.email}</a>
                     {phone && <a className="flex items-center gap-2 hover:text-[#128C4A]" href={whatsapp ?? undefined} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />{phone} · WhatsApp</a>}
                   </div>
                   {(contact.companyName || contact.courseInterest || contact.age || contact.currentLevel || contact.employeeCount) && (
@@ -126,7 +126,7 @@ export default function ContactInbox() {
                   {contact.notes && <p className="text-xs text-slate-500">Nota interna: {contact.notes}</p>}
                   <div className="flex flex-wrap gap-2">
                     {whatsapp && <Button type="button" size="sm" asChild className="bg-[#25D366] text-white hover:bg-[#128C4A]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-2 h-4 w-4" />Responder por WhatsApp</a></Button>}
-                    <Button type="button" size="sm" variant="outline" asChild><a href={\`mailto:\${contact.email}?subject=\${encodeURIComponent("Consulta NewSwindon")}\`}><Mail className="mr-2 h-4 w-4" />Responder por email</a></Button>
+                    <Button type="button" size="sm" variant="outline" asChild><a href={`mailto:${contact.email}?subject=${encodeURIComponent("Consulta NewSwindon")}`}><Mail className="mr-2 h-4 w-4" />Responder por email</a></Button>
                   </div>
                 </article>
               );
