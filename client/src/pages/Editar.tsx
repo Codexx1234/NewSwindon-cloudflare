@@ -297,11 +297,17 @@ function ContentLibraryEditor() {
     onError: error => toast.error(error.message || "No se pudo agregar el testimonio."),
   });
   const updateTestimonial = trpc.testimonials.update.useMutation({
-    onSuccess: refreshTestimonials,
+    onSuccess: async () => {
+      await refreshTestimonials();
+      toast.success("Testimonio guardado.");
+    },
     onError: error => toast.error(error.message || "No se pudo guardar el testimonio."),
   });
   const deleteTestimonial = trpc.testimonials.delete.useMutation({
-    onSuccess: refreshTestimonials,
+    onSuccess: async () => {
+      await refreshTestimonials();
+      toast.success("Testimonio eliminado.");
+    },
     onError: error => toast.error(error.message || "No se pudo eliminar el testimonio."),
   });
 
@@ -573,7 +579,7 @@ function ContentLibraryEditor() {
                 return (
                   <div key={item.id} className="overflow-hidden rounded-xl border bg-white">
                     <div className="p-3">
-                      <ImageUpload currentUrl={draft.url || item.url} onUploadSuccess={url => updateGalleryDraft(item.id, { url })} />
+                      <ImageUpload currentUrl={draft.url || undefined} onUploadSuccess={url => updateGalleryDraft(item.id, { url })} />
                     </div>
                     <div className="space-y-2 p-3 pt-0">
                       <Label>Descripción</Label>
