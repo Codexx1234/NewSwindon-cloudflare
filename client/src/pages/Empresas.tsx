@@ -458,20 +458,11 @@ function ContactSection() {
   const { data: phone } = trpc.settings.get.useQuery({ key: "site_phone" });
   const { data: email } = trpc.settings.get.useQuery({ key: "site_email" });
   const { data: hours } = trpc.settings.get.useQuery({ key: "site_hours" });
-  const { data: address } = trpc.settings.get.useQuery({ key: "site_address" });
-  const { data: latitude } = trpc.settings.get.useQuery({
-    key: "site_latitude",
-  });
-  const { data: longitude } = trpc.settings.get.useQuery({
-    key: "site_longitude",
-  });
   const displayPhone = phone || "15 3070-7350";
   const displayEmail = email || "swindoncollege2@gmail.com";
-  const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
+  const displayAddress = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a Viernes: 9:00 - 20:00";
   const whatsappUrl = buildWhatsAppUrl(displayPhone, "/empresas");
-  const mapLatitude = latitude ? Number(latitude) : undefined;
-  const mapLongitude = longitude ? Number(longitude) : undefined;
 
   return (
     <section
@@ -542,8 +533,6 @@ function ContactSection() {
           />
           <MapView
             address={displayAddress}
-            lat={mapLatitude}
-            lng={mapLongitude}
             className="border-white shadow-2xl shadow-[#102a5c]/15"
           />
           <div className="relative rounded-[30px] bg-white p-2 shadow-2xl shadow-[#102a5c]/10 md:p-3">
