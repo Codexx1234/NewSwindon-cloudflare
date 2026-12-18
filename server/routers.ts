@@ -1104,6 +1104,75 @@ INSTRUCCIONES:
   }),
 
   pages: router({
+    getInlineEdits: publicProcedure
+      .input(z.object({ pagePath: z.string().trim().max(200) }))
+      .query(async ({ input }) => {
+        const allowedPaths = new Set([
+          "/", "/empresas", "/cursos", "/cambridge", "/ingles-para-ninos",
+          "/ingles-adolescentes-adultos", "/conversacion",
+          "/profesorados-traductorado", "/legal",
+        ]);
+        if (!allowedPaths.has(input.pagePath)) return [];
+        const raw = await db.getSetting(`inline_edits:${input.pagePath}`);
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(item =>
+            item &&
+            typeof item.selector === "string" &&
+            (item.selector.startsWith("#") || item.selector.startsWith("body > ")) &&
+            ["text", "image", "alt", "href"].includes(item.kind) &&
+            typeof item.value === "string"
+          ).slice(0, 250);
+        } catch {
+          return [];
+        }
+      }),
+
+    saveInlineEdits: adminProcedure
+      .input(z.object({
+        pagePath: z.string().trim().max(200),
+        edits: z.array(z.object({
+          selector: z.string().trim().min(1).max(1200).refine(
+            value => value.startsWith("#") || value.startsWith("body > "),
+            "Selector no válido."
+          ),
+          kind: z.enum(["text", "image", "alt", "href"]),
+          value: z.string().max(5_000),
+        })).max(250),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const allowedPaths = new Set([
+          "/", "/empresas", "/cursos", "/cambridge", "/ingles-para-ninos",
+          "/ingles-adolescentes-adultos", "/conversacion",
+          "/profesorados-traductorado", "/legal",
+        ]);
+        if (!allowedPaths.has(input.pagePath)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "La página seleccionada no está habilitada para edición." });
+        }
+        const seen = new Set<string>();
+        for (const edit of input.edits) {
+          const key = edit.selector + "::" + edit.kind;
+          if (seen.has(key)) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "Hay cambios duplicados en el borrador." });
+          }
+          seen.add(key);
+          if (edit.kind === "image" && !/^(https?:\\/\\/|\\/)(?!\\/)/i.test(edit.value)) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "La imagen debe usar HTTPS o una ruta local." });
+          }
+          if (edit.kind === "href" && !/^(#|\\/)(?!\\/)|^https?:\\/\\/|^mailto:|^tel:/i.test(edit.value)) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "El enlace no tiene un destino permitido." });
+          }
+        }
+        await db.setSetting(`inline_edits:${input.pagePath}`, JSON.stringify(input.edits));
+        await writeAdminAudit(ctx, "pages.inline_edits.save", "page", undefined, {
+          pagePath: input.pagePath,
+          editCount: input.edits.length,
+        });
+        return { success: true, editCount: input.edits.length };
+      }),
+
     getContent: adminProcedure
       .input(z.object({ pageSlug: z.enum(["home", "empresas"]) }))
       .query(async ({ input }) => db.getPageContent(input.pageSlug)),
