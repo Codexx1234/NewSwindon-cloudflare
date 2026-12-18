@@ -82,7 +82,9 @@ export default function InlineContentBridge() {
       const raw = event.target instanceof Element ? event.target : null;
       if (!raw) return;
       const image = raw.closest("img");
-      const target = image ?? raw.closest("h1,h2,h3,h4,h5,p,li,a,button,span,strong,em,label,small,figcaption,blockquote");
+      const linkOrButton = raw.closest("a,button");
+      const textElement = raw.closest("h1,h2,h3,h4,h5,p,li,span,strong,em,label,small,figcaption,blockquote");
+      const target = image ?? linkOrButton ?? textElement;
       if (!target || target.closest("[data-inline-editor-ui],script,style,svg")) return;
       event.preventDefault();
       event.stopPropagation();
