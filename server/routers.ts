@@ -643,7 +643,11 @@ export const appRouter = router({
   settings: router({
     get: publicProcedure
       .input(z.object({ key: publicSettingKeySchema }))
-      .query(async ({ input }) => db.getSetting(input.key)),
+      .query(async ({ input }) =>
+        input.key === "site_address"
+          ? "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina"
+          : db.getSetting(input.key)
+      ),
 
     getAll: publicProcedure.query(async () => {
       const settings = await db.getAllSettings();
@@ -653,6 +657,7 @@ export const appRouter = router({
           result[setting.key] = setting.value;
         }
       }
+      result.site_address = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
       return result;
     }),
 
@@ -660,6 +665,7 @@ export const appRouter = router({
       const settings = await db.getAllSettings();
       const result: Record<string, string> = {};
       for (const setting of settings) result[setting.key] = setting.value;
+      result.site_address = "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
       return result;
     }),
 
