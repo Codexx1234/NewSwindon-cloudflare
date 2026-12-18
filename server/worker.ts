@@ -53,6 +53,21 @@ type RouteSeo = {
   description: string;
 };
 
+type HtmlElementLike = {
+  setInnerContent(content: string): void;
+  setAttribute(name: string, value: string): void;
+};
+
+type HtmlRewriterLike = {
+  on(
+    selector: string,
+    handlers: { element(element: HtmlElementLike): void }
+  ): HtmlRewriterLike;
+  transform(response: Response): Response;
+};
+
+type HtmlRewriterConstructor = new () => HtmlRewriterLike;
+
 const ROUTE_SEO: Record<string, RouteSeo> = {
   "/": {
     title: "Instituto de inglés en Carapachay | NewSwindon",
@@ -110,6 +125,11 @@ function transformRouteSeo(request: Request, response: Response): Response {
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("text/html")) return response;
 
+  const HtmlRewriter = (globalThis as typeof globalThis & {
+    HTMLRewriter?: HtmlRewriterConstructor;
+  }).HTMLRewriter;
+  if (!HtmlRewriter) return response;
+
   const url = new URL(request.url);
   const seo = routeSeo(url.pathname);
   const normalizedPath =
@@ -119,7 +139,7 @@ function transformRouteSeo(request: Request, response: Response): Response {
     url.hostname === "newswindon.com" || url.hostname === "www.newswindon.com";
   const robots = isCanonicalHost ? "index, follow" : "noindex, nofollow";
 
-  const rewriter = new HTMLRewriter()
+  const rewriter = new HtmlRewriter()
     .on("title", {
       element(element) {
         element.setInnerContent(seo.title);

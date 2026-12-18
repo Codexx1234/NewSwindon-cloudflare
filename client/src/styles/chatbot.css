@@ -29,14 +29,14 @@
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
     left: 0.75rem;
     width: auto;
-    height: min(72dvh, 540px);
+    height: min(68dvh, 520px);
     max-width: none;
     max-height: calc(100dvh - 6.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     border-radius: 20px;
   }
 
   .chatbot-container.chatbot-contact-mode {
-    height: min(72dvh, 540px);
+    height: min(68dvh, 520px);
   }
 
   .chatbot-messages {
