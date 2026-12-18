@@ -154,7 +154,7 @@ function HeroSection() {
         <div className="reveal-on-load max-w-2xl">
           <span className="section-kicker inline-flex rotate-[-2deg] border-white/20 !bg-white/10 font-handwriting text-lg !text-white backdrop-blur-md">
             <BookOpen className="h-4 w-4 text-[#f6c85f]" /> Instituto de inglés
-            en Carapachay
+            en Munro
           </span>
           <h1 className="gradient-heading mt-6 max-w-xl text-4xl font-bold leading-[1.02] tracking-[-0.04em] text-white md:text-6xl">
             Inglés que acompaña cada etapa con una propuesta más clara.
@@ -662,7 +662,7 @@ function ContactSection() {
   });
   const displayPhone = phone || "15 3070-7350";
   const displayEmail = email || "swindoncollege2@gmail.com";
-  const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
+  const displayAddress = address || "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a viernes de 9:00 a 21:00";
   const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
   const mapLatitude = latitude ? Number(latitude) : undefined;
@@ -771,24 +771,24 @@ export default function Home() {
   return (
     <>
       <Helmet
-        title="Academia de Inglés en Carapachay"
-        description="Aprendé inglés en NewSwindon, academia de Carapachay con grupos reducidos, clases para todas las edades y preparación para exámenes Cambridge."
+        title="Academia de Inglés en Munro"
+        description="Aprendé inglés en NewSwindon, academia de Munro con grupos reducidos, clases para todas las edades y preparación para exámenes Cambridge."
         structuredData={{
           "@context": "https://schema.org",
           "@type": "LanguageSchool",
           name: "NewSwindon English Academy",
           url: "https://newswindon.com",
           description:
-            "Academia de inglés en Carapachay con programas para todas las edades, exámenes internacionales y empresas.",
+            "Academia de inglés en Munro con programas para todas las edades, exámenes internacionales y empresas.",
           email: "swindoncollege2@gmail.com",
           telephone: "+54 9 11 3070-7350",
           address: {
             "@type": "PostalAddress",
-            addressLocality: "Carapachay",
+            addressLocality: "Munro",
             addressRegion: "Buenos Aires",
             addressCountry: "AR",
           },
-          areaServed: "Carapachay, Buenos Aires, Argentina",
+          areaServed: "Munro, Buenos Aires, Argentina",
         }}
       />
       <HeroSection />
