@@ -71,15 +71,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-[#102a5c] text-[var(--text-on-dark)]">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(189,116,69,0.16),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(141,183,219,0.12),transparent_32%),linear-gradient(180deg,rgba(9,20,31,0.22),rgba(9,20,31,0.08))]" />
-        <div className="absolute -right-16 top-8 h-48 w-48 rounded-full bg-amber-300/10 blur-3xl" />
-        <div className="absolute -left-12 bottom-0 h-56 w-56 rounded-full bg-sky-300/10 blur-3xl" />
-      </div>
-
-      <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
-
+    <footer className="relative overflow-hidden bg-[#fbf7f0] text-[#102a5c]">
       <div className="container relative py-10 md:py-14">
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.75fr_0.9fr_1.05fr] lg:items-start">
           <div>
@@ -87,12 +79,12 @@ export function Footer() {
               <BrandMark />
             </div>
 
-            <p className="mt-5 max-w-md text-sm leading-7 text-white/90">
+            <p className="mt-5 max-w-md text-sm leading-7 text-[#38506f]">
               Formación de inglés con foco en comunicación real, acompañamiento cercano y
               avance medible en cada etapa.
             </p>
 
-            <div className="dark-glass-chip mt-5 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-100">
+            <div className="inline-flex rounded-full border border-[#d7b36a]/50 bg-[#fffaf0] px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#8b5a20]">
               35 años acompañando trayectorias
             </div>
 
@@ -104,7 +96,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={item.label}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/10 text-white/82 transition-colors hover:border-amber-300/40 hover:bg-amber-300/16 hover:text-white"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d8cdbd] bg-white text-[#102a5c] transition-colors hover:border-[#c76f4f] hover:bg-[#fff4df]"
                 >
                   <item.icon className="h-4 w-4" />
                 </a>
@@ -113,14 +105,14 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-lg text-white">Navegación</h4>
-            <ul className="mt-4 space-y-3 text-sm text-white/85">
+            <h4 className="text-lg text-[#102a5c]">Navegación</h4>
+            <ul className="mt-4 space-y-3 text-sm text-[#38506f]">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     onClick={() => handleNavClick(link.href)}
-                    className="transition-colors hover:text-white"
+                    className="transition-colors hover:text-[#c76f4f]"
                   >
                     {link.label}
                   </Link>
@@ -130,8 +122,8 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-lg text-white">Propuesta</h4>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-white/85">
+            <h4 className="text-lg text-[#102a5c]">Propuesta</h4>
+            <ul className="mt-4 space-y-3 text-sm leading-6 text-[#38506f]">
               {offerings.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -139,38 +131,38 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-lg text-white">Contacto</h4>
-            <ul className="mt-4 space-y-4 text-sm leading-6 text-white/85">
+            <h4 className="text-lg text-[#102a5c]">Contacto</h4>
+            <ul className="mt-4 space-y-4 text-sm leading-6 text-[#38506f]">
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-200" />
+                <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#c76f4f]" />
                 <a
                   href={`tel:${displayPhone.replace(/\s/g, "")}`}
                   onClick={() => {
                     if (hasAnalyticsConsent()) trackPhoneClick.mutate();
                   }}
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-[#c76f4f]"
                 >
                   {displayPhone}
                 </a>
               </li>
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-200" />
+                <Mail className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#c76f4f]" />
                 <a
                   href={`mailto:${displayEmail}`}
                   onClick={() => {
                     if (hasAnalyticsConsent()) trackEmailClick.mutate();
                   }}
-                  className="break-words transition-colors hover:text-white"
+                  className="break-words transition-colors hover:text-[#c76f4f]"
                 >
                   {displayEmail}
                 </a>
               </li>
               <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-200" />
+                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#c76f4f]" />
                 <span className="break-words">{displayAddress}</span>
               </li>
               <li className="flex items-start gap-3">
-                <Clock3 className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-200" />
+                <Clock3 className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#c76f4f]" />
                 <span>{displayHours}</span>
               </li>
             </ul>
@@ -180,7 +172,7 @@ export function Footer() {
       </div>
 
         <div className="relative border-t border-white/10">
-        <div className="container flex flex-col gap-3 py-5 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
+        <div className="container flex flex-col gap-3 bg-[#102a5c] py-5 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
           <p>© {currentYear} NewSwindon. Todos los derechos reservados.</p>
         </div>
       </div>

@@ -27,6 +27,7 @@ interface LivePagePreviewProps {
   selectedVisible: boolean;
   dirty: boolean;
   onSelect?: (componentId: string) => void;
+  onInlineTextChange?: (componentId: string, text: string) => void;
 }
 
 type PreviewDevice = "desktop" | "tablet" | "mobile";
@@ -39,6 +40,7 @@ export default function LivePagePreview({
   selectedVisible,
   dirty,
   onSelect,
+  onInlineTextChange,
 }: LivePagePreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [device, setDevice] = useState<PreviewDevice>("desktop");
@@ -107,6 +109,14 @@ export default function LivePagePreview({
         window.setTimeout(sendSnapshot, 0);
         return;
       }
+      if (event.data?.type === "newswindon-editor-inline-text") {
+        const componentId = event.data.componentId;
+        const text = event.data.text;
+        if (typeof componentId === "string" && typeof text === "string" && rows.some(row => row.componentId === componentId)) {
+          onInlineTextChange?.(componentId, text.slice(0, 4000));
+        }
+        return;
+      }
       if (event.data?.type !== "newswindon-editor-select") return;
       const componentId = event.data.componentId;
       if (
@@ -119,7 +129,7 @@ export default function LivePagePreview({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [onSelect, rows, sendSnapshot]);
+  }, [onInlineTextChange, onSelect, rows, sendSnapshot]);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#cbd9e8] bg-[#e9f1f7] shadow-inner">
