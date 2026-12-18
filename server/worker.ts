@@ -45,6 +45,9 @@ type ExecutionContextLike = {
 const STATIC_FILE_EXTENSION_RE =
   /\.(?:css|js|mjs|json|xml|txt|ico|svg|png|jpe?g|webp|avif|gif|woff2?|ttf|map)$/i;
 
+const MAX_API_BODY_BYTES = 1_000_000;
+const MAX_UPLOAD_BODY_BYTES = 8_000_000;
+
 let databaseReadyPromise: Promise<void> | null = null;
 
 function ensureDatabaseReady(connectionString: string) {
@@ -72,6 +75,10 @@ function buildCspHeader(allowSameOriginFrame: boolean) {
     "script-src 'self' 'unsafe-inline'",
     "connect-src 'self'",
     "frame-src 'self' https://www.google.com https://maps.google.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "manifest-src 'self'",
     `frame-ancestors ${allowSameOriginFrame ? "'self'" : "'none'"}`,
   ].join("; ");
 }
@@ -85,6 +92,11 @@ function withSecurityHeaders(
   const headers = new Headers(response.headers);
   headers.set("x-request-id", requestId);
   headers.set("x-content-type-options", "nosniff");
+  headers.set("x-permitted-cross-domain-policies", "none");
+  headers.set("x-download-options", "noopen");
+  headers.set("cross-origin-opener-policy", "same-origin");
+  headers.set("cross-origin-resource-policy", "same-origin");
+  headers.set("origin-agent-cluster", "?1");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set(
     "permissions-policy",
@@ -227,6 +239,26 @@ export default {
 
     const url = new URL(request.url);
     const pathname = url.pathname;
+    const isApiRequest = pathname.startsWith("/api/");
+    const isUploadRequest = pathname === "/api/upload";
+    const requestContentLength = Number(request.headers.get("content-length") ?? 0);
+    const maxBodyBytes = isUploadRequest
+      ? MAX_UPLOAD_BODY_BYTES
+      : isApiRequest
+        ? MAX_API_BODY_BYTES
+        : 0;
+    if (
+      maxBodyBytes > 0 &&
+      Number.isFinite(requestContentLength) &&
+      requestContentLength > maxBodyBytes
+    ) {
+      return withSecurityHeaders(
+        jsonResponse({ error: "La solicitud es demasiado grande" }, 413),
+        globalThis.crypto.randomUUID(),
+        false,
+        { "cache-control": "no-store" }
+      );
+    }
     const suppliedId = request.headers.get("x-request-id");
     const requestId =
       suppliedId && /^[A-Za-z0-9._-]{1,64}$/.test(suppliedId)
@@ -347,8 +379,15 @@ export default {
         // /index.html here causes Assets to canonicalize back to /, which
         // loops through this Worker forever.
         const spaResponse = await env.ASSETS.fetch(request);
-        const isEditorPreview = url.searchParams.get("editor_preview") === "1";
-        return withSecurityHeaders(spaResponse, requestId, isEditorPreview, {
+        const editorPreviewRequested = url.searchParams.get("editor_preview") === "1";
+        const previewUser = editorPreviewRequested
+          ? await sdk.authenticateRequest(request)
+          : null;
+        const allowSameOriginFrame = Boolean(
+          previewUser &&
+            (previewUser.role === "admin" || previewUser.role === "super_admin")
+        );
+        return withSecurityHeaders(spaResponse, requestId, allowSameOriginFrame, {
           "cache-control": "no-cache",
         });
       }
