@@ -11,7 +11,6 @@ import {
   Mail,
   MessageCircle,
   MapPin,
-  Phone,
   Presentation,
   Target,
   Users,
@@ -20,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/ContactForm";
 import { Helmet } from "@/components/Helmet";
+import { buildWhatsAppUrl } from "@/lib/contactLinks";
 import {
   useCounterAnimation,
   useScrollAnimation,
@@ -469,6 +469,7 @@ function ContactSection() {
   const displayEmail = email || "swindoncollege2@gmail.com";
   const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a Viernes: 9:00 - 20:00";
+  const whatsappUrl = buildWhatsAppUrl(displayPhone, "/empresas");
   const mapLatitude = latitude ? Number(latitude) : undefined;
   const mapLongitude = longitude ? Number(longitude) : undefined;
 
@@ -495,10 +496,12 @@ function ContactSection() {
           </p>
           <div className="mt-9 space-y-3">
             <a
-              href={`tel:${displayPhone.replace(/\s/g, "")}`}
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex min-h-14 items-center gap-3 rounded-2xl bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
             >
-              <Phone className="h-5 w-5 text-[#246bce]" />
+              <MessageCircle className="h-5 w-5 text-[#25D366]" />
               <span className="font-semibold text-[#102a5c]">
                 {displayPhone}
               </span>

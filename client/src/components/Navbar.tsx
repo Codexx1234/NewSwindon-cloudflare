@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Mail, Menu, Phone } from "lucide-react";
+import { Mail, Menu, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { BrandMark } from "@/components/BrandMark";
+import { buildWhatsAppUrl } from "@/lib/contactLinks";
 
 const navLinks = [
   { href: "/", label: "Inicio" },
@@ -30,6 +31,7 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [location] = useLocation();
+  const whatsappUrl = buildWhatsAppUrl(displayPhone, location);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -181,13 +183,15 @@ export function Navbar() {
                   <div className="mt-auto rounded-[24px] border border-[rgba(23,50,77,0.08)] bg-[rgba(231,239,244,0.45)] p-5">
                     <div className="space-y-3 text-sm">
                       <a
-                        href={`tel:${displayPhone.replace(/\s/g, "")}`}
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         onClick={() => {
                     if (hasAnalyticsConsent()) trackPhoneClick.mutate();
                   }}
                         className="flex items-center gap-3 text-slate-700"
                       >
-                        <Phone className="h-4 w-4 text-[var(--accent-dark)]" />
+                        <MessageCircle className="h-4 w-4 text-[#25D366]" />
                         <span>{displayPhone}</span>
                       </a>
                       <a

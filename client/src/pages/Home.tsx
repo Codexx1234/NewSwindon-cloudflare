@@ -11,6 +11,7 @@ import {
   GraduationCap,
   HeartHandshake,
   Mail,
+  MessageCircle,
   MapPin,
   Phone,
   Users,
@@ -27,6 +28,7 @@ import { GallerySection } from "@/components/GallerySection";
 import { Helmet } from "@/components/Helmet";
 import { ResponsiveImage } from "@/components/ResponsiveImage";
 import { MapView } from "@/components/Map";
+import { buildWhatsAppUrl } from "@/lib/contactLinks";
 
 const heroImage =
   "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1400&q=80";
@@ -662,6 +664,7 @@ function ContactSection() {
   const displayEmail = email || "swindoncollege2@gmail.com";
   const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a viernes de 9:00 a 21:00";
+  const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
   const mapLatitude = latitude ? Number(latitude) : undefined;
   const mapLongitude = longitude ? Number(longitude) : undefined;
 
@@ -692,11 +695,13 @@ function ContactSection() {
 
               <div className="mt-8 space-y-3">
                 <a
-                  href={`tel:${displayPhone.replace(/\s/g, "")}`}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex min-h-14 items-center gap-3 rounded-2xl bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c76f4f]"
                 >
-                  <Phone
-                    className="h-5 w-5 shrink-0 text-[#31556f]"
+                  <MessageCircle
+                    className="h-5 w-5 shrink-0 text-[#25D366]"
                     aria-hidden="true"
                   />
                   <span className="font-semibold text-[#102a5c]">
