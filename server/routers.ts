@@ -186,16 +186,6 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
   return next({ ctx });
 });
 
-const superAdminProcedure = protectedProcedure.use(({ ctx, next }) => {
-  if (ctx.user.role !== "super_admin") {
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Acceso denegado. Solo el superadministrador.",
-    });
-  }
-  return next({ ctx });
-});
-
 function normalizeSettingValue(key: string, value: string) {
   const normalized = value.trim();
 
