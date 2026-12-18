@@ -837,7 +837,10 @@ export const appRouter = router({
             settingKeys.map(async key => [key, await db.getSetting(key)] as const)
           );
           pageSettings = Object.fromEntries(
-            values.filter(([, value]): value is string => Boolean(value?.trim()))
+            values.filter(
+              (entry): entry is readonly [typeof settingKeys[number], string] =>
+                typeof entry[1] === "string" && entry[1].trim().length > 0
+            )
           );
         } catch (error) {
           logger.warn(
@@ -1095,12 +1098,17 @@ export const appRouter = router({
                   block.value || block.defaultValue
                 ).slice(0, 900)}`
             );
+          type ChatbotPageComponent = {
+            section: string;
+            label: string;
+            properties?: Record<string, unknown> | null;
+          };
           const pageComponentText = [
-            ...homePage.map(component => ({
+            ...(homePage as ChatbotPageComponent[]).map((component: ChatbotPageComponent) => ({
               pageSlug: "Inicio",
               component,
             })),
-            ...companyPage.map(component => ({
+            ...(companyPage as ChatbotPageComponent[]).map((component: ChatbotPageComponent) => ({
               pageSlug: "Empresas",
               component,
             })),
