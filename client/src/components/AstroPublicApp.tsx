@@ -1,5 +1,6 @@
 import { CookieConsent } from "@/components/CookieConsent";
 import { Footer } from "@/components/Footer";
+import InlineContentBridge from "@/components/InlineContentBridge";
 import { MobileContactBar } from "@/components/MobileContactBar";
 import { Navbar } from "@/components/Navbar";
 import { ReadingProgress } from "@/components/ReadingProgress";
@@ -120,6 +121,14 @@ export function PublicRuntime({
         </QueryClientProvider>
       </trpc.Provider>
     </ErrorBoundary>
+  );
+}
+
+export function PublicInlineContentIsland({ initialPath }: { initialPath: string }) {
+  return (
+    <PublicRuntime initialPath={initialPath}>
+      <InlineContentBridge />
+    </PublicRuntime>
   );
 }
 
