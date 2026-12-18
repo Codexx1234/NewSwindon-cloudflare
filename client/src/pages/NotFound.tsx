@@ -3,13 +3,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { buildWhatsAppUrl } from "@/lib/contactLinks";
 
 export default function NotFound() {
   const [, setLocation] = useLocation();
   const { data: phone } = trpc.settings.get.useQuery({ key: 'site_phone' });
   const displayPhone = phone || '15 3070-7350';
-  const whatsappPhone = displayPhone.replace(/\s/g, '').replace(/^\+/, '');
-  const finalWhatsappPhone = whatsappPhone.startsWith('54') ? whatsappPhone : `549${whatsappPhone}`;
+  const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
 
   const handleGoHome = () => {
     setLocation("/");
@@ -56,7 +56,7 @@ export default function NotFound() {
               className="rounded-xl px-8 border-primary/20 hover:bg-primary/5"
             >
               <a 
-                href={`https://wa.me/${finalWhatsappPhone}?text=Hola!%20Me%20perdí%20en%20la%20web%20y%20necesito%20ayuda.`} 
+                href={whatsappUrl}
                 target="_blank" 
                 rel="noopener noreferrer"
               >

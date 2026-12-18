@@ -9,8 +9,7 @@ interface HelmetProps {
 }
 
 const SITE_URL = "https://newswindon.com";
-const DEFAULT_IMAGE =
-  "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&h=630&q=82";
+const DEFAULT_IMAGE = `${SITE_URL}/og-newswindon.png`;
 
 function setMeta(attribute: "name" | "property", key: string, content: string) {
   let meta = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);

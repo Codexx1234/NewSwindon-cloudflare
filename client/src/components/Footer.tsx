@@ -6,10 +6,11 @@ import {
   Instagram,
   Linkedin,
   Mail,
+  MessageCircle,
   MapPin,
-  Phone,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { buildWhatsAppUrl } from "@/lib/contactLinks";
 
 const navLinks = [
   { href: "/", label: "Inicio" },
@@ -50,6 +51,7 @@ export function Footer() {
   const displayEmail = email || "swindoncollege2@gmail.com";
   const displayAddress = address || "Carapachay, Buenos Aires, Argentina";
   const displayHours = hours || "Lunes a viernes de 9:00 a 21:00";
+  const whatsappUrl = buildWhatsAppUrl(displayPhone, "/");
   const currentYear = new Date().getFullYear();
 
   const handleNavClick = (href: string) => {
@@ -134,9 +136,11 @@ export function Footer() {
             <h4 className="text-lg text-[#102a5c]">Contacto</h4>
             <ul className="mt-4 space-y-4 text-sm leading-6 text-[#38506f]">
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#c76f4f]" />
+                <MessageCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#25D366]" />
                 <a
-                  href={`tel:${displayPhone.replace(/\s/g, "")}`}
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={() => {
                     if (hasAnalyticsConsent()) trackPhoneClick.mutate();
                   }}

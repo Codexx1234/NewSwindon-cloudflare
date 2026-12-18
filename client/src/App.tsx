@@ -33,6 +33,11 @@ const WhatsAppButton = lazy(() =>
     ({ WhatsAppButton: Component }) => ({ default: Component })
   )
 );
+const MobileContactBar = lazy(() =>
+  import("./components/MobileContactBar").then(
+    ({ MobileContactBar: Component }) => ({ default: Component })
+  )
+);
 const ScrollToTop = lazy(() =>
   import("./components/ScrollToTop").then(({ ScrollToTop: Component }) => ({
     default: Component,
@@ -85,6 +90,7 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
       </main>
       <Suspense fallback={null}>
         <Footer />
+        <MobileContactBar />
         <WhatsAppButton />
         {chatbotEnabled ? <Chatbot /> : null}
         <ScrollToTop />

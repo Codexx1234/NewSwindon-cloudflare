@@ -48,6 +48,156 @@ const STATIC_FILE_EXTENSION_RE =
 const MAX_API_BODY_BYTES = 1_000_000;
 const MAX_UPLOAD_BODY_BYTES = 8_000_000;
 
+type RouteSeo = {
+  title: string;
+  description: string;
+};
+
+type HtmlElementLike = {
+  setInnerContent(content: string): void;
+  setAttribute(name: string, value: string): void;
+};
+
+type HtmlRewriterLike = {
+  on(
+    selector: string,
+    handlers: { element(element: HtmlElementLike): void }
+  ): HtmlRewriterLike;
+  transform(response: Response): Response;
+};
+
+type HtmlRewriterConstructor = new () => HtmlRewriterLike;
+
+const ROUTE_SEO: Record<string, RouteSeo> = {
+  "/": {
+    title: "Instituto de inglés en Carapachay | NewSwindon",
+    description:
+      "Aprendé inglés en NewSwindon, academia de Carapachay con propuestas para todas las edades, Cambridge e inglés para empresas.",
+  },
+  "/cursos": {
+    title: "Cursos de inglés en Carapachay | NewSwindon",
+    description:
+      "Cursos de inglés para niños, adolescentes, adultos, conversación, Cambridge e inglés laboral en NewSwindon Carapachay.",
+  },
+  "/cambridge": {
+    title: "Preparación Cambridge en Carapachay | NewSwindon",
+    description:
+      "Preparación para exámenes Cambridge con práctica de speaking, listening, writing, reading, simulacros y seguimiento.",
+  },
+  "/ingles-para-ninos": {
+    title: "Inglés para niños desde los 3 años | NewSwindon",
+    description:
+      "Inglés para niños desde los 3 años, con propuestas por etapa, grupos reducidos y acompañamiento cercano en Carapachay.",
+  },
+  "/ingles-adolescentes-adultos": {
+    title: "Inglés para adolescentes y adultos | NewSwindon",
+    description:
+      "Cursos de inglés general para adolescentes y adultos, con seguimiento por nivel y práctica para comunicarse con seguridad.",
+  },
+  "/conversacion": {
+    title: "Talleres de conversación en inglés | NewSwindon",
+    description:
+      "Práctica guiada de conversación en inglés para ampliar vocabulario, ordenar ideas y hablar con más naturalidad.",
+  },
+  "/profesorados-traductorado": {
+    title: "Inglés para profesorados y traductorado | NewSwindon",
+    description:
+      "Formación académica en inglés para fortalecer comprensión, escritura y expresión oral antes de ingresar a profesorados o traductorado.",
+  },
+  "/empresas": {
+    title: "Inglés para empresas y equipos | NewSwindon",
+    description:
+      "Programas de inglés para empresas con diagnóstico inicial, contenidos a medida y seguimiento para equipos y profesionales.",
+  },
+  "/legal": {
+    title: "Privacidad y términos de uso | NewSwindon",
+    description:
+      "Información sobre privacidad, uso del sitio y formularios de contacto de NewSwindon.",
+  },
+};
+
+function routeSeo(pathname: string): RouteSeo {
+  const normalizedPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  return ROUTE_SEO[normalizedPath] ?? ROUTE_SEO["/"];
+}
+
+function transformRouteSeo(request: Request, response: Response): Response {
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!contentType.includes("text/html")) return response;
+
+  const HtmlRewriter = (globalThis as typeof globalThis & {
+    HTMLRewriter?: HtmlRewriterConstructor;
+  }).HTMLRewriter;
+  if (!HtmlRewriter) return response;
+
+  const url = new URL(request.url);
+  const seo = routeSeo(url.pathname);
+  const normalizedPath =
+    url.pathname === "/" ? "/" : url.pathname.replace(/\/+$/, "");
+  const canonicalUrl = `https://newswindon.com${normalizedPath === "/" ? "" : normalizedPath}`;
+  const isCanonicalHost =
+    url.hostname === "newswindon.com" || url.hostname === "www.newswindon.com";
+  const robots = isCanonicalHost ? "index, follow" : "noindex, nofollow";
+
+  const rewriter = new HtmlRewriter()
+    .on("title", {
+      element(element) {
+        element.setInnerContent(seo.title);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(element) {
+        element.setAttribute("content", seo.description);
+      },
+    })
+    .on('meta[name="robots"]', {
+      element(element) {
+        element.setAttribute("content", robots);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(element) {
+        element.setAttribute("content", seo.title);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(element) {
+        element.setAttribute("content", seo.description);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(element) {
+        element.setAttribute("content", canonicalUrl);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(element) {
+        element.setAttribute("content", seo.title);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(element) {
+        element.setAttribute("content", seo.description);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(element) {
+        element.setAttribute("href", canonicalUrl);
+      },
+    });
+
+  const transformed = rewriter.transform(response);
+  if (isCanonicalHost) return transformed;
+
+  const headers = new Headers(transformed.headers);
+  headers.set("x-robots-tag", "noindex, nofollow");
+  return new Response(transformed.body, {
+    status: transformed.status,
+    statusText: transformed.statusText,
+    headers,
+  });
+}
+
 let databaseReadyPromise: Promise<void> | null = null;
 
 function ensureDatabaseReady(connectionString: string) {
@@ -378,7 +528,10 @@ export default {
         // Ask Cloudflare Assets for the original route. Requesting
         // /index.html here causes Assets to canonicalize back to /, which
         // loops through this Worker forever.
-        const spaResponse = await env.ASSETS.fetch(request);
+        const spaResponse = transformRouteSeo(
+          request,
+          await env.ASSETS.fetch(request)
+        );
         const editorPreviewRequested = url.searchParams.get("editor_preview") === "1";
         const previewUser = editorPreviewRequested
           ? await sdk.authenticateRequest(request)
