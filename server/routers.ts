@@ -1020,7 +1020,10 @@ export const appRouter = router({
             ).length;
             score += Math.min(answerOverlap, 5) * 0.25;
 
-            if (score >= 2.6 && (!bestMatch || score > bestMatch.score)) {
+            if (
+              score >= 2.6 &&
+              (!bestMatch || score > bestMatch.score)
+            ) {
               bestMatch = { answer: faq.answer, score };
             }
           }
@@ -1335,10 +1338,16 @@ INSTRUCCIONES:
           `inline_edits:${input.pagePath}`,
           JSON.stringify(input.edits)
         );
-        await writeAdminAudit(ctx, "pages.inline_edits.save", "page", undefined, {
-          pagePath: input.pagePath,
-          editCount: input.edits.length,
-        });
+        await writeAdminAudit(
+          ctx,
+          "pages.inline_edits.save",
+          "page",
+          undefined,
+          {
+            pagePath: input.pagePath,
+            editCount: input.edits.length,
+          }
+        );
         return { success: true, editCount: input.edits.length };
       }),
 
