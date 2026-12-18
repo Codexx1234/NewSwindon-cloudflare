@@ -50,7 +50,7 @@ const initialFaqs = [
   {
     question: "¿Dónde están ubicados?",
     answer:
-      "Estamos ubicados en Carapachay, Buenos Aires, Argentina. Podés contactarnos al 15 3070-7350 o por email a swindoncollege2@gmail.com para más información.",
+      "Estamos ubicados en Carlos Tejedor 3062, Munro, Buenos Aires, Argentina. Podés contactarnos al 15 3070-7350 o por email a swindoncollege2@gmail.com para más información.",
     category: "general",
     isActive: true,
   },
@@ -108,7 +108,12 @@ export async function seedComplete() {
         "Initial FAQs inserted successfully"
       );
     } else {
-      logger.info("FAQs already exist; skipping");
+      await db.update(chatbotFaqs)
+        .set({
+          answer: "Estamos ubicados en Carlos Tejedor 3062, Munro, Buenos Aires, Argentina. Podés contactarnos al 15 3070-7350 o por email a swindoncollege2@gmail.com para más información.",
+        })
+        .where(sql`question = '¿Dónde están ubicados?'`);
+      logger.info("FAQs already exist; refreshed the institute location");
     }
 
     // 3. Seed Initial Settings
@@ -118,13 +123,13 @@ export async function seedComplete() {
       { key: "feature_inscriptions", value: "true" },
       { key: "site_phone", value: "15 3070-7350" },
       { key: "site_email", value: "swindoncollege2@gmail.com" },
-      { key: "site_address", value: "Carapachay, Buenos Aires, Argentina" },
+      { key: "site_address", value: "Carlos Tejedor 3062, Munro, Buenos Aires, Argentina" },
       {
         key: "site_hours",
         value: "Lunes a Viernes: 9:00 - 21:00 | Sábados: 9:00 - 13:00",
       },
-      { key: "site_latitude", value: "-34.5247" },
-      { key: "site_longitude", value: "-58.5256" },
+      { key: "site_latitude", value: "" },
+      { key: "site_longitude", value: "" },
     ];
 
     for (const setting of initialSettings) {
@@ -135,6 +140,9 @@ export async function seedComplete() {
         .limit(1);
       if (existing.length === 0) {
         await db.insert(settings).values(setting);
+      } else if (["site_address", "site_latitude", "site_longitude"].includes(setting.key)) {
+        // Keep the public address canonical even when an older setting already exists.
+        await db.update(settings).set({ value: setting.value }).where(sql`key = ${setting.key}`);
       }
     }
     logger.info("Settings initialized");
