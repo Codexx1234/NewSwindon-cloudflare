@@ -29,16 +29,19 @@ function selectorFor(node: Element) {
   let current: Element | null = node;
   while (current && current !== document.body && parts.length < 8) {
     const tag = current.tagName.toLowerCase();
-    const parent = current.parentElement;
-    if (!parent) break;
-    const siblings = Array.from(parent.children).filter(child => child.tagName === current!.tagName);
+    const currentTagName = current.tagName;
+    const parentElement: Element | null = current.parentElement;
+    if (!parentElement) break;
+    const siblings = Array.from(parentElement.children).filter(
+      (child: Element) => child.tagName === currentTagName
+    );
     const index = siblings.indexOf(current) + 1;
     parts.unshift(tag + ":nth-of-type(" + index + ")");
-    if (parent.id) {
-      parts.unshift("#" + CSS.escape(parent.id));
+    if (parentElement.id) {
+      parts.unshift("#" + CSS.escape(parentElement.id));
       break;
     }
-    current = parent;
+    current = parentElement;
   }
   return "body > " + parts.join(" > ");
 }
