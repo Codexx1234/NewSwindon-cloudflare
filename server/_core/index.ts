@@ -514,7 +514,7 @@ async function startServer() {
       await Promise.allSettled([
         closeRedis(),
         closeDatabase(),
-        flushObservability(2_000),
+        flushObservability(),
       ]);
       clearTimeout(forceExit);
       logger.info("Graceful shutdown completed");
@@ -543,7 +543,7 @@ startServer().catch(async error => {
   await Promise.allSettled([
     closeRedis(),
     closeDatabase(),
-    flushObservability(2_000),
+    flushObservability(),
   ]);
   process.exit(1);
 });
