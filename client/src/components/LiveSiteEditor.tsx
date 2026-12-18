@@ -58,8 +58,8 @@ export default function LiveSiteEditor() {
     onSuccess: async result => {
       await query.refetch();
       setSelected(null);
-      toast.success(\`Cambios guardados en \${result.editCount} elementos.\`);
-      if (iframeRef.current) iframeRef.current.src = \`\${pagePath}?editor_preview=1&inline_editor=1&refresh=\${Date.now()}\`;
+      toast.success(`Cambios guardados en ${result.editCount} elementos.`);
+      if (iframeRef.current) iframeRef.current.src = `${pagePath}?editor_preview=1&inline_editor=1&refresh=${Date.now()}`;
     },
     onError: error => toast.error(error.message || "No se pudieron guardar los cambios."),
   });
@@ -109,7 +109,7 @@ export default function LiveSiteEditor() {
   const discard = () => {
     setDraftEdits(savedEdits);
     setSelected(null);
-    if (iframeRef.current) iframeRef.current.src = \`\${pagePath}?editor_preview=1&inline_editor=1&refresh=\${Date.now()}\`;
+    if (iframeRef.current) iframeRef.current.src = `${pagePath}?editor_preview=1&inline_editor=1&refresh=${Date.now()}`;
   };
 
   return (
@@ -178,12 +178,12 @@ export default function LiveSiteEditor() {
         )}
 
         <div className="overflow-hidden rounded-xl border bg-[#e9f1f7] p-2 sm:p-3">
-          <div className={\`mx-auto overflow-hidden rounded-lg bg-white shadow-xl transition-[width] duration-200 \${device === "mobile" ? "w-[390px] max-w-full" : "w-full"}\`}>
+          <div className={`mx-auto overflow-hidden rounded-lg bg-white shadow-xl transition-[width] duration-200 ${device === "mobile" ? "w-[390px] max-w-full" : "w-full"}`}>
             <iframe
               ref={iframeRef}
               key={pagePath}
-              title={\`Editor visual de \${PAGES.find(page => page.path === pagePath)?.label ?? pagePath}\`}
-              src={\`\${pagePath}?editor_preview=1&inline_editor=1\`}
+              title={`Editor visual de ${PAGES.find(page => page.path === pagePath)?.label ?? pagePath}`}
+              src={`${pagePath}?editor_preview=1&inline_editor=1`}
               className="block h-[75vh] min-h-[620px] w-full border-0 bg-white"
               onLoad={() => setSelected(null)}
             />
