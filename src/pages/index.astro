@@ -109,12 +109,22 @@ const benefits = [
 
 <PublicLayout title={title} description={description} canonicalPath="/" structuredData={structuredData} preloadImage={heroImageLoading === "eager" ? heroImage : undefined}>
   <PublicShell showChatbot={showChatbot}>
-    <div class="bg-[#102a5c] px-4 py-3 text-center text-sm font-semibold text-white sm:text-base">
-      <a href="#contacto" class="inline-flex items-center justify-center gap-2 underline decoration-[#f6c85f] decoration-2 underline-offset-4 transition-colors hover:text-[#f6c85f]" aria-label="Ver ubicación de NewSwindon en Carlos Tejedor 3062, Munro">
-        <span aria-hidden="true">📍</span>
-        <span>Estamos en Carlos Tejedor 3062, Munro, Buenos Aires</span>
-      </a>
-    </div>
+    <section class="bg-[#fff9f2] px-4 py-4 md:py-5" aria-label="Modalidades y ubicación">
+      <div class="container grid gap-3 md:grid-cols-3">
+        <div class="flex min-h-[76px] items-center gap-3 rounded-2xl border border-[#d9c7a9] bg-white px-4 py-3 shadow-sm">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff1dc] text-xl" aria-hidden="true">📍</span>
+          <div><p class="text-xs font-black uppercase tracking-wider text-[#c76f4f]">Modalidad presencial</p><p class="mt-1 text-sm font-semibold text-[#102a5c]">En nuestro instituto</p></div>
+        </div>
+        <div class="flex min-h-[76px] items-center gap-3 rounded-2xl border border-[#b9cde0] bg-white px-4 py-3 shadow-sm">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#edf4fb] text-xl" aria-hidden="true">💻</span>
+          <div><p class="text-xs font-black uppercase tracking-wider text-[#31556f]">Modalidad virtual</p><p class="mt-1 text-sm font-semibold text-[#102a5c]">Clases a distancia</p></div>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Carlos+Tejedor+3062%2C+Munro%2C+Buenos+Aires" target="_blank" rel="noopener noreferrer" class="flex min-h-[76px] items-center gap-3 rounded-2xl border border-[#d9c7a9] bg-[#102a5c] px-4 py-3 text-white shadow-sm transition-colors hover:bg-[#173d78] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c76f4f]/30">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-xl" aria-hidden="true">🗺️</span>
+          <span><span class="block text-xs font-black uppercase tracking-wider text-[#f6c85f]">Nuestra dirección</span><span class="mt-1 block text-sm font-semibold">Carlos Tejedor 3062, Munro</span><span class="mt-0.5 block text-xs text-blue-100">Ver ubicación en Maps ↗</span></span>
+        </a>
+      </div>
+    </section>
     <section id="inicio" data-editor-id="home.hero.section" style={contentSectionStyle("home.hero.section")} hidden={!contentVisible("home.hero.section")} class="organic-home-hero relative overflow-hidden text-white">
       <div class="container relative z-10 grid gap-12 py-16 md:py-24 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-16 lg:py-28">
         <div class="max-w-2xl reveal-on-load">
@@ -124,23 +134,6 @@ const benefits = [
           <div class="mt-9 flex flex-col gap-3 sm:flex-row">
             {contentVisible("home.hero.primaryCta") && <a data-editor-id="home.hero.primaryCta" href={primaryCtaHref} class:list={["organic-button", primaryCtaClass]}>{contentProperty("home.hero.primaryCta", "label", "Quiero asesoramiento")} <span aria-hidden="true">→</span></a>}
             {contentVisible("home.hero.secondaryCta") && <a data-editor-id="home.hero.secondaryCta" href={secondaryCtaHref} class:list={["organic-button", secondaryCtaClass]}>{contentProperty("home.hero.secondaryCta", "label", "Ver programas")}</a>}
-          </div>
-          <div class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Modalidades de cursada">
-            <div class="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
-              <div class="flex items-center gap-2 text-sm font-black text-[#f6c85f]">
-                <span aria-hidden="true">📍</span>
-                <span>Modalidad presencial</span>
-              </div>
-              <p class="mt-2 text-sm leading-6 text-blue-50">Cursá en nuestro instituto, en <strong class="text-white">Carlos Tejedor 3062, Munro</strong>.</p>
-              <a class="mt-2 inline-flex text-sm font-bold text-white underline decoration-[#f6c85f] underline-offset-4 hover:text-[#f6c85f]" href="https://www.google.com/maps/search/?api=1&query=Carlos+Tejedor+3062%2C+Munro%2C+Buenos+Aires" target="_blank" rel="noopener noreferrer">Cómo llegar <span class="ml-1" aria-hidden="true">↗</span></a>
-            </div>
-            <div class="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
-              <div class="flex items-center gap-2 text-sm font-black text-[#f6c85f]">
-                <span aria-hidden="true">💻</span>
-                <span>Modalidad virtual</span>
-              </div>
-              <p class="mt-2 text-sm leading-6 text-blue-50">Estudiá inglés a distancia y conectate a tus clases desde donde estés.</p>
-            </div>
           </div>
           <div class="mt-9 grid gap-3 text-sm text-blue-50 sm:grid-cols-3">
             {["01", "02", "03"].map(number => contentVisible(`home.hero.check.${number}`) && <span class="organic-check" data-editor-id={`home.hero.check.${number}`} style={contentTextStyle(`home.hero.check.${number}`)}><span aria-hidden="true">✓</span> {contentText(`home.hero.check.${number}`, number === "01" ? "Desde los 3 años" : number === "02" ? "Grupos pequeños" : "Objetivos visibles")}</span>)}
