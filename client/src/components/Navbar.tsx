@@ -183,43 +183,41 @@ export function Navbar() {
                     ))}
                   </nav>
 
-                  <div className="mt-auto rounded-[24px] border border-[rgba(23,50,77,0.08)] bg-[rgba(231,239,244,0.45)] p-5">
-                    <div className="space-y-4 text-sm">
-                      <a
-                        href={mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          if (hasAnalyticsConsent()) trackMapClick.mutate();
-                        }}
-                        className="flex items-start gap-3 font-semibold text-[#102a5c] transition-colors hover:text-[#246bce]"
-                      >
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c76f4f]" />
-                        <span>{address}<span className="mt-0.5 block text-xs font-medium text-slate-500">Ver en Google Maps</span></span>
-                      </a>
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => {
-                          if (hasAnalyticsConsent()) trackWhatsAppClick.mutate();
-                        }}
-                        className="flex items-center gap-3 text-slate-700 transition-colors hover:text-[#128C4A]"
-                      >
-                        <MessageCircle className="h-4 w-4 text-[#25D366]" />
-                        <span>WhatsApp · {displayPhone}</span>
-                      </a>
-                      <a
-                        href={`mailto:${displayEmail}`}
-                        onClick={() => {
-                          if (hasAnalyticsConsent()) trackEmailClick.mutate();
-                        }}
-                        className="flex items-center gap-3 text-slate-700 transition-colors hover:text-[#246bce]"
-                      >
-                        <Mail className="h-4 w-4 text-[var(--accent-dark)]" />
-                        <span>{displayEmail}</span>
-                      </a>
-                    </div>
+                  <div className="mt-auto grid gap-3 pt-6" aria-label="Accesos de contacto">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        if (hasAnalyticsConsent()) trackWhatsAppClick.mutate();
+                      }}
+                      className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#25D366]/35 bg-[#25D366]/10 px-4 py-3 text-sm font-bold text-[#128C4A] shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#25D366]/15 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/20"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#25D366] shadow-sm"><MessageCircle className="h-5 w-5" /></span>
+                      <span>WhatsApp<span className="mt-0.5 block text-xs font-medium text-[#347c59]">{displayPhone}</span></span>
+                    </a>
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        if (hasAnalyticsConsent()) trackMapClick.mutate();
+                      }}
+                      className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#c76f4f]/30 bg-white px-4 py-3 text-sm font-bold text-[#102a5c] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#c76f4f]/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c76f4f]/20"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff3eb] text-[#c76f4f]"><MapPin className="h-5 w-5" /></span>
+                      <span>Cómo llegar<span className="mt-0.5 block text-xs font-medium text-slate-500">{address}</span></span>
+                    </a>
+                    <a
+                      href={`mailto:${displayEmail}`}
+                      onClick={() => {
+                        if (hasAnalyticsConsent()) trackEmailClick.mutate();
+                      }}
+                      className="flex min-h-[68px] items-center gap-3 rounded-2xl border border-[#31556f]/20 bg-white px-4 py-3 text-sm font-bold text-[#102a5c] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#31556f]/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#31556f]/20"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3f8] text-[#31556f]"><Mail className="h-5 w-5" /></span>
+                      <span>Correo electrónico<span className="mt-0.5 block break-all text-xs font-medium text-slate-500">{displayEmail}</span></span>
+                    </a>
                   </div>
                 </div>
               </SheetContent>
